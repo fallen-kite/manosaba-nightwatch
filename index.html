@@ -2492,7 +2492,7 @@
       </div>
 
       <div style="display:flex;gap:10px;">
-        <button type="button" class="btn-primary" id="btn-retry-night">↻ 立即重新值守</button>
+        <button type="button" class="btn-primary" id="btn-retry-night">↻ 死亡回溯</button>
         <button type="button" class="btn-secondary" id="btn-back-title">返回选关界面</button>
       </div>
     </div>
@@ -4314,11 +4314,13 @@
       this.elEndBox.classList.remove('danger', 'victory', 'jumpscare-burst');
       void this.elEndBox.offsetWidth;
 
+      const retryBtn = document.getElementById('btn-retry-night');
       if (result === 'VICTORY') {
         this.elEndBox.classList.add('victory');
         vicHeader.classList.remove('hidden'); goHeader.classList.add('hidden');
         reasonBox.classList.add('victory-box');
         reasonBox.innerHTML = `<strong>值守报告：</strong>${out.reason}`;
+        if (retryBtn) retryBtn.textContent = '↻ 再次值守';
       } else {
         this.elEndBox.classList.add('danger', 'jumpscare-burst');
         vicHeader.classList.add('hidden'); goHeader.classList.remove('hidden');
@@ -4329,6 +4331,7 @@
         slot.style.color = killer.color;
         slot.innerHTML = `<div style="font-size:32px;font-weight:900;color:${killer.color}">${killer.short}</div>`;
         reasonBox.innerHTML = `<div><strong>抓包原因：</strong>${out.reason}</div><div style="margin-top:6px;color:#ffd166;"><strong>应对提示：</strong>${out.tip}</div>`;
+        if (retryBtn) retryBtn.textContent = '↻ 死亡回溯';
       }
 
       document.getElementById('end-quote').textContent = out.quote;
