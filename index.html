@@ -1,0 +1,4750 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>魔裁：魔女岛的午夜后宫 | Witch Island Night Watch</title>
+  <style>
+    :root {
+      --bg-void: #040609;
+      --bg-panel: rgba(9, 14, 21, 0.94);
+      --border-dim: rgba(56, 242, 210, 0.25);
+      --accent-cyan: #38f2d2;
+      --accent-red: #e63946;
+      --accent-orange: #f77f00;
+      --accent-purple: #d946ef;
+      --accent-koko: #4cc9f0;
+      --accent-anan: #c9184a;
+      --accent-gold: #ffd166;
+      --text-main: #e6eff8;
+      --text-dim: #8aa0b8;
+      --font-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, monospace;
+      --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-void);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border-dim);
+      background: rgba(14, 22, 32, 0.94);
+      color: var(--text-main);
+      transition: transform 0.08s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent-cyan);
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ======================== APP ROOT & CRT ======================== */
+    #app {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #111b26 0%, #070b10 58%, #030406 100%);
+    }
+
+    .crt-scanlines {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.14) 0px,
+        rgba(0, 0, 0, 0.14) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      opacity: 0.5;
+    }
+
+    .crt-vignette {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 94;
+      box-shadow: inset 0 0 110px rgba(0, 0, 0, 0.88);
+    }
+
+    /* ======================== TITLE SCREEN ======================== */
+    #title-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(56, 242, 210, 0.08), transparent 55%),
+        radial-gradient(circle at 18% 82%, rgba(230, 57, 70, 0.09), transparent 45%),
+        #05070b;
+    }
+
+    .title-shell {
+      width: min(1080px, 100%);
+      max-height: 94vh;
+      overflow-y: auto;
+      background: rgba(10, 15, 22, 0.96);
+      border: 1px solid rgba(56, 242, 210, 0.34);
+      box-shadow: 0 0 55px rgba(0, 0, 0, 0.88), inset 0 0 28px rgba(56, 242, 210, 0.05);
+      padding: 22px 26px;
+      display: grid;
+      grid-template-columns: 1.18fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .title-shell {
+        grid-template-columns: 1fr;
+        padding: 16px;
+      }
+    }
+
+    .title-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 1.8px;
+      color: var(--accent-cyan);
+      padding: 4px 10px;
+      border: 1px solid rgba(56, 242, 210, 0.35);
+      background: rgba(56, 242, 210, 0.07);
+      margin-bottom: 10px;
+    }
+
+    .title-h1 {
+      margin: 0;
+      font-size: clamp(24px, 3.2vw, 34px);
+      font-weight: 800;
+      letter-spacing: 1px;
+      line-height: 1.18;
+      text-shadow: 0 0 18px rgba(56, 242, 210, 0.25);
+    }
+
+    .title-sub {
+      margin: 8px 0 14px;
+      color: var(--text-dim);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .unlock-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+      color: var(--text-dim);
+    }
+
+    .unlock-toggle-btn {
+      padding: 4px 10px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      border-color: rgba(255, 209, 102, 0.45);
+      color: var(--accent-gold);
+    }
+
+    .night-selector {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .night-tab {
+      padding: 8px 10px;
+      text-align: left;
+      background: rgba(15, 23, 34, 0.85);
+      border: 1px solid rgba(127, 147, 168, 0.26);
+    }
+
+    .night-tab.active {
+      border-color: var(--accent-cyan);
+      background: rgba(56, 242, 210, 0.13);
+      box-shadow: 0 0 14px rgba(56, 242, 210, 0.18);
+    }
+
+    .night-tab.locked-night {
+      opacity: 0.45;
+    }
+
+    .night-tab-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .night-tab-desc {
+      margin-top: 3px;
+      font-size: 10.5px;
+      color: var(--text-dim);
+      line-height: 1.3;
+    }
+
+    .clear-star {
+      color: var(--accent-gold);
+      font-size: 12px;
+    }
+
+    .custom-panel {
+      background: rgba(6, 10, 15, 0.84);
+      border: 1px solid rgba(56, 242, 210, 0.22);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px 14px;
+      max-height: 185px;
+      overflow-y: auto;
+    }
+
+    .custom-row {
+      display: grid;
+      grid-template-columns: 92px 1fr 24px;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+
+    .custom-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-cyan);
+    }
+
+    .title-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      min-width: 180px;
+      padding: 12px 18px;
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      background: linear-gradient(135deg, rgba(56, 242, 210, 0.22), rgba(56, 242, 210, 0.08));
+      border: 1px solid var(--accent-cyan);
+      color: #eafffb;
+      box-shadow: 0 0 22px rgba(56, 242, 210, 0.2);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: rgba(56, 242, 210, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      padding: 12px 14px;
+      font-size: 12.5px;
+      border-color: rgba(127, 147, 168, 0.38);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--accent-cyan);
+    }
+
+    .briefing-card {
+      background: rgba(6, 10, 15, 0.82);
+      border: 1px solid rgba(127, 147, 168, 0.24);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12px;
+      max-height: 78vh;
+    }
+
+    .briefing-title {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.8px;
+      color: var(--accent-cyan);
+      border-bottom: 1px solid rgba(56, 242, 210, 0.2);
+      padding-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      white-space: nowrap;
+      gap: 8px;
+    }
+
+    .threat-list {
+      display: grid;
+      gap: 6px;
+      overflow-y: auto;
+      padding-right: 4px;
+      flex: 1;
+    }
+
+    .threat-item {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 9px;
+      align-items: start;
+      padding: 6px 8px;
+      background: rgba(14, 21, 31, 0.72);
+      border-left: 3px solid var(--dot-color, #fff);
+    }
+
+    .threat-pill-badge {
+      padding: 3px 7px;
+      border-radius: 4px;
+      font-weight: 800;
+      font-size: 11px;
+      color: #fff;
+      background: var(--dot-color, #444);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      white-space: nowrap;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+    }
+
+    .threat-meta strong {
+      font-size: 12px;
+      display: block;
+      margin-bottom: 1px;
+    }
+
+    .threat-meta span {
+      color: var(--text-dim);
+      font-size: 11px;
+      line-height: 1.4;
+      display: block;
+    }
+
+    .keymap-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-dim);
+      padding-top: 6px;
+      border-top: 1px dashed rgba(127, 147, 168, 0.22);
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 5px;
+      border: 1px solid rgba(56, 242, 210, 0.42);
+      color: var(--accent-cyan);
+      background: rgba(56, 242, 210, 0.08);
+      border-radius: 3px;
+      margin-right: 4px;
+    }
+
+    /* ======================== GAME STAGE & BALCONY ======================== */
+    #game-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    #game-stage.koko-distort {
+      animation: kokoJitter 0.14s infinite;
+    }
+
+    @keyframes kokoJitter {
+      0% { transform: translate(0, 0) scale(1); filter: blur(4px) contrast(1.35) saturate(1.6); }
+      25% { transform: translate(-4px, 2px) scale(1.015); filter: blur(6px) hue-rotate(18deg) contrast(1.45); }
+      50% { transform: translate(4px, -2px) scale(1.01); filter: blur(5px) hue-rotate(-18deg) contrast(1.4); }
+      75% { transform: translate(-2px, -3px) scale(1.02); filter: blur(7px) contrast(1.5); }
+      100% { transform: translate(0, 0) scale(1); filter: blur(4px) contrast(1.35); }
+    }
+
+    #cell-bg-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 35%, #131c27 0%, #090e14 55%, #040608 100%);
+    }
+
+    #cell-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.55;
+    }
+
+    #cell-wireframe-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* ======================== CENTER BALCONY & HANNAH / NANOKA ======================== */
+    .cell-main-grid {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: minmax(228px, 272px) 1fr minmax(228px, 272px);
+      align-items: stretch;
+    }
+
+    .cell-center-column {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 78px 14px 62px;
+      pointer-events: none;
+    }
+
+    .balcony-zone {
+      pointer-events: auto;
+      margin: 4px auto 0;
+      width: min(360px, 92%);
+      height: clamp(145px, 24vh, 210px);
+      border: 1px solid rgba(56, 242, 210, 0.35);
+      background: radial-gradient(circle at 50% 30%, rgba(16, 28, 46, 0.72), rgba(4, 7, 12, 0.88));
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.85);
+    }
+
+    .balcony-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 9px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      background: rgba(6, 11, 18, 0.85);
+      border-bottom: 1px solid rgba(56, 242, 210, 0.22);
+      color: var(--accent-cyan);
+      z-index: 3;
+    }
+
+    .balcony-bars {
+      position: absolute;
+      inset: 26px 0 36px;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent 0 42px,
+        rgba(56, 242, 210, 0.16) 42px 44px
+      );
+      border-bottom: 2px solid rgba(56, 242, 210, 0.22);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .hannah-silhouette {
+      position: absolute;
+      inset: 24px 0 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+    }
+
+    .hannah-silhouette.active {
+      opacity: 1;
+      animation: hannahHover 0.75s ease-in-out infinite alternate;
+    }
+
+    @keyframes hannahHover {
+      from { transform: translateY(-4px) scale(0.98); filter: drop-shadow(0 0 8px #a78bfa); }
+      to { transform: translateY(4px) scale(1.03); filter: drop-shadow(0 0 18px #c4b5fd); }
+    }
+
+    .balcony-flash-fx {
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 5;
+      transition: opacity 0.15s ease-out;
+    }
+
+    .balcony-flash-fx.flashing {
+      opacity: 0.92;
+      transition: none;
+    }
+
+    .balcony-controls {
+      z-index: 4;
+      padding: 5px 8px;
+      background: rgba(5, 9, 14, 0.92);
+      border-top: 1px solid rgba(56, 242, 210, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn-balcony-flash {
+      width: 100%;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border-color: rgba(167, 139, 250, 0.55);
+      color: #ede9fe;
+      background: rgba(88, 28, 135, 0.28);
+    }
+
+    .btn-balcony-flash:hover:not(:disabled) {
+      background: rgba(167, 139, 250, 0.35);
+    }
+
+    /* Melulu System Intrusion Panel */
+    .melulu-panel {
+      pointer-events: auto;
+      margin: 8px auto 0;
+      width: min(360px, 92%);
+      background: var(--bg-panel);
+      border: 1px solid rgba(56, 242, 210, 0.26);
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .melulu-panel.hijacked {
+      border-color: var(--accent-red);
+      box-shadow: 0 0 20px rgba(230, 57, 70, 0.45);
+      animation: ledBlink 0.35s infinite alternate;
+    }
+
+    .melulu-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .melulu-bar-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .melulu-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #38f2d2, #ffca3a, #e63946);
+      transition: width 0.08s linear;
+    }
+
+    .btn-melulu-purge {
+      width: 100%;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border-color: rgba(255, 209, 102, 0.45);
+      color: #fff3c4;
+    }
+
+    .btn-melulu-purge.purging {
+      background: rgba(56, 242, 210, 0.24);
+      border-color: var(--accent-cyan);
+    }
+
+    /* Center Hiro presence circle - locked to desk position across all nights */
+    .hiro-center-presence {
+      pointer-events: none;
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      transform: translate(-50%, -50%);
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hiro-center-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, rgba(56, 242, 210, 0.42), rgba(8, 26, 32, 0.96));
+      border: 2.5px solid var(--accent-cyan);
+      box-shadow: 0 0 22px rgba(56, 242, 210, 0.48), inset 0 0 12px rgba(56, 242, 210, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+      color: #eafffb;
+      text-shadow: 0 0 10px rgba(56, 242, 210, 0.85);
+    }
+
+    .hiro-center-sub {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 1px;
+      color: #38f2d2;
+      background: rgba(6, 12, 18, 0.92);
+      padding: 2px 9px;
+      border: 1px solid rgba(56, 242, 210, 0.36);
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+
+    /* Center bottom controls */
+    .cell-center-bottom-area {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .cell-center-bottom-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+
+    /* ======================== DOORS (UNMISTAKABLE IDENTITIES!) ======================== */
+    .door-column {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 72px 12px 60px;
+      pointer-events: none;
+    }
+
+    .door-frame-wrap {
+      position: relative;
+      flex: 1;
+      margin: 4px 0 8px;
+      border: 2px solid rgba(56, 242, 210, 0.28);
+      background: rgba(5, 8, 12, 0.88);
+      overflow: hidden;
+      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.9);
+    }
+
+    .door-column.type-spiked .door-frame-wrap {
+      border-color: rgba(247, 127, 0, 0.58);
+    }
+
+    .door-column.type-solid .door-frame-wrap {
+      border-color: rgba(230, 57, 70, 0.58);
+    }
+
+    .door-column.swapping .door-frame-wrap {
+      animation: doorSwapAnim 1.0s ease-in-out;
+    }
+
+    @keyframes doorSwapAnim {
+      0% { transform: scaleX(1); opacity: 1; }
+      45% { transform: scaleX(0.08); opacity: 0.35; }
+      55% { transform: scaleX(0.08); opacity: 0.35; }
+      100% { transform: scaleX(1); opacity: 1; }
+    }
+
+    .door-corridor-void {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 45%, #111822 0%, #030406 80%);
+    }
+
+    /* 常驻半透明门型识别框架：即使门开启时也能一眼认出尖刺或防爆板 */
+    .door-always-frame {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+
+    .door-panel-visual {
+      position: absolute;
+      inset: 0;
+      transform: translateY(-76%);
+      opacity: 0.58;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+      z-index: 4;
+    }
+
+    .door-column.locked .door-panel-visual {
+      transform: translateY(0%);
+      opacity: 1;
+    }
+
+    .door-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Blind spot cues */
+    .blind-cue-spear,
+    .blind-cue-shadow,
+    .blind-cue-fire,
+    .blind-cue-milia {
+      position: absolute;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+
+    .blind-cue-spear {
+      right: 10%;
+      top: 28%;
+      width: 60%;
+      height: 30%;
+    }
+
+    .door-column[data-side="right"] .blind-cue-spear {
+      right: auto;
+      left: 10%;
+      transform: scaleX(-1);
+    }
+
+    .blind-cue-spear.active {
+      opacity: 1;
+      animation: spearPulse 1.0s ease-in-out infinite;
+    }
+
+    @keyframes spearPulse {
+      0%, 100% { opacity: 0.58; filter: drop-shadow(0 0 6px #e63946); }
+      50% { opacity: 1; filter: drop-shadow(0 0 18px #ff4d5a); }
+    }
+
+    .blind-cue-shadow {
+      left: 10%;
+      right: 10%;
+      bottom: 4%;
+      height: 34%;
+    }
+
+    .blind-cue-shadow.active {
+      opacity: 1;
+      animation: shadowCreep 0.9s ease-in-out infinite;
+    }
+
+    @keyframes shadowCreep {
+      0%, 100% { transform: translateY(2px) scale(0.98); opacity: 0.72; }
+      50% { transform: translateY(-3px) scale(1.02); opacity: 1; }
+    }
+
+    .blind-cue-fire {
+      inset: 0;
+      background: radial-gradient(circle at 50% 85%, rgba(255, 84, 0, 0.78), rgba(230, 57, 70, 0.35) 55%, transparent 80%);
+    }
+
+    .blind-cue-fire.active {
+      opacity: 1;
+      animation: fireFlicker 0.25s infinite alternate;
+    }
+
+    @keyframes fireFlicker {
+      from { opacity: 0.65; filter: saturate(1.2); }
+      to { opacity: 1; filter: saturate(1.8) brightness(1.15); }
+    }
+
+    .blind-cue-milia {
+      left: 16%;
+      right: 16%;
+      top: 22%;
+      bottom: 12%;
+    }
+
+    .blind-cue-milia.active {
+      opacity: 0.9;
+      animation: shadowCreep 1.1s ease-in-out infinite;
+    }
+
+    .water-spray-fx {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      opacity: 0;
+      background: repeating-linear-gradient(
+        180deg,
+        rgba(186, 230, 253, 0.55) 0 10px,
+        rgba(56, 189, 248, 0.2) 10px 22px
+      );
+      transition: opacity 0.2s;
+    }
+
+    .water-spray-fx.active {
+      opacity: 1;
+    }
+
+    .door-control-card {
+      pointer-events: auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      backdrop-filter: blur(4px);
+    }
+
+    .door-identity-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 8px;
+      border-radius: 3px;
+      font-weight: 800;
+      font-size: 12.5px;
+    }
+
+    .door-identity-banner.spiked {
+      background: rgba(247, 127, 0, 0.2);
+      border: 1px solid rgba(247, 127, 0, 0.72);
+      color: #ffd8a8;
+    }
+
+    .door-identity-banner.solid {
+      background: rgba(230, 57, 70, 0.2);
+      border: 1px solid rgba(230, 57, 70, 0.72);
+      color: #ffd6da;
+    }
+
+    .door-counter-pills {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      gap: 4px;
+    }
+
+    .blind-led-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-dim);
+    }
+
+    .blind-led {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #1b2836;
+      border: 1px solid #30455c;
+    }
+
+    .blind-led.alert {
+      background: #ff2e43;
+      border-color: #ff99a4;
+      box-shadow: 0 0 12px #ff2e43, 0 0 22px rgba(255, 46, 67, 0.65);
+      animation: ledBlink 0.45s infinite alternate;
+    }
+
+    @keyframes ledBlink {
+      from { opacity: 0.65; }
+      to { opacity: 1; }
+    }
+
+    .door-btn-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+    }
+
+    .btn-door-lock {
+      padding: 9px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-color: rgba(56, 242, 210, 0.35);
+    }
+
+    .btn-door-lock.locked {
+      background: rgba(230, 57, 70, 0.26);
+      border-color: var(--accent-red);
+      color: #ffd6da;
+      box-shadow: 0 0 14px rgba(230, 57, 70, 0.3);
+    }
+
+    .btn-door-spray {
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border-color: rgba(56, 189, 248, 0.6);
+      color: #bae6fd;
+      background: rgba(14, 116, 144, 0.25);
+      white-space: nowrap;
+    }
+
+    .btn-door-spray:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.32);
+    }
+
+    .door-lock-state {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 2px 5px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    /* ======================== HUD TOP & BOTTOM ======================== */
+    .hud-top-left {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      padding: 6px 9px;
+    }
+
+    .hud-icon-btn {
+      padding: 5px 9px;
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+    }
+
+    .volume-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+    }
+
+    .volume-wrap input[type="range"] {
+      width: 68px;
+      accent-color: var(--accent-cyan);
+    }
+
+    .hud-top-center {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-swap-doors {
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(12, 21, 32, 0.95);
+      border: 1px solid rgba(56, 242, 210, 0.5);
+      box-shadow: 0 0 18px rgba(56, 242, 210, 0.14);
+      white-space: nowrap;
+    }
+
+    .swap-progress-track {
+      width: 240px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(56, 242, 210, 0.25);
+      overflow: hidden;
+      opacity: 0;
+    }
+
+    .swap-progress-track.active {
+      opacity: 1;
+    }
+
+    .swap-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-gold));
+    }
+
+    .hud-top-right {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      z-index: 30;
+      text-align: right;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      padding: 7px 13px;
+      min-width: 146px;
+    }
+
+    .clock-display {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: #f4fbff;
+    }
+
+    .night-display {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 1.4px;
+      color: var(--accent-cyan);
+      margin-top: 2px;
+    }
+
+    .hud-bottom-left {
+      pointer-events: auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      padding: 8px 11px;
+      min-width: 176px;
+    }
+
+    .power-line {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .power-line span {
+      color: var(--accent-cyan);
+      font-size: 16px;
+    }
+
+    .usage-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .usage-bars {
+      display: flex;
+      gap: 4px;
+    }
+
+    .usage-pip {
+      width: 12px;
+      height: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .usage-pip.lvl-1.on { background: #2ec4b6; box-shadow: 0 0 8px rgba(46, 196, 182, 0.7); }
+    .usage-pip.lvl-2.on { background: #8ac926; box-shadow: 0 0 8px rgba(138, 201, 38, 0.7); }
+    .usage-pip.lvl-3.on { background: #ffca3a; box-shadow: 0 0 8px rgba(255, 202, 58, 0.7); }
+    .usage-pip.lvl-4.on { background: #ff7b00; box-shadow: 0 0 8px rgba(255, 123, 0, 0.75); }
+    .usage-pip.lvl-5.on { background: #e63946; box-shadow: 0 0 10px rgba(230, 57, 70, 0.85); }
+
+    .hud-bottom-center {
+      pointer-events: auto;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      margin-left: auto;
+    }
+
+    .btn-sensory,
+    .btn-sword-slash {
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: rgba(11, 18, 28, 0.95);
+      border: 1px solid rgba(127, 147, 168, 0.4);
+      min-width: 132px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-sensory.active-eyes {
+      background: rgba(76, 201, 240, 0.25);
+      border-color: var(--accent-koko);
+      color: #fff;
+      box-shadow: 0 0 16px rgba(76, 201, 240, 0.35);
+    }
+
+    .btn-sensory.active-ears {
+      background: rgba(201, 24, 74, 0.26);
+      border-color: var(--accent-anan);
+      color: #fff;
+      box-shadow: 0 0 16px rgba(201, 24, 74, 0.4);
+    }
+
+    .btn-sword-slash {
+      border-color: rgba(56, 242, 210, 0.55);
+      color: #d8fff8;
+    }
+
+    .btn-sword-slash.alert-ready {
+      border-color: #ff4d5a;
+      background: rgba(230, 57, 70, 0.28);
+      box-shadow: 0 0 18px rgba(230, 57, 70, 0.5);
+      animation: ledBlink 0.28s infinite alternate;
+    }
+
+    .radar-toggle-bar {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      width: min(640px, calc(100% - 28px));
+    }
+
+    .btn-radar-toggle {
+      width: 100%;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      background: rgba(12, 24, 34, 0.96);
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      box-shadow: 0 0 18px rgba(56, 242, 210, 0.16);
+    }
+
+    .btn-radar-toggle.open {
+      background: rgba(56, 242, 210, 0.22);
+      color: #fff;
+    }
+
+    /* ======================== NANOKA SNIPER & SWORD SLASH OVERLAYS ======================== */
+    #nanoka-overlay {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      z-index: 48;
+      opacity: 0;
+    }
+
+    #nanoka-overlay.active {
+      opacity: 1;
+    }
+
+    .sniper-laser {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: rgba(255, 42, 75, 0.85);
+      box-shadow: 0 0 12px #ff2a4b;
+      transform: rotate(-12deg);
+    }
+
+    .sniper-reticle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      padding: 8px 16px;
+      background: rgba(24, 5, 10, 0.88);
+      border: 2px solid #ff2a4b;
+      color: #ffd6dc;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      box-shadow: 0 0 24px rgba(255, 42, 75, 0.55);
+    }
+
+    .sniper-bullet {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff 0%, #ff2a4b 55%, transparent 100%);
+      box-shadow: 0 0 26px #ff2a4b;
+      transform: translate(-50%, -50%) scale(0.3);
+      display: none;
+    }
+
+    .sniper-bullet.flying {
+      display: block;
+      animation: bulletRush 0.98s linear forwards;
+    }
+
+    @keyframes bulletRush {
+      from { transform: translate(-50%, -50%) scale(0.35); opacity: 0.7; }
+      to { transform: translate(-50%, -50%) scale(3.6); opacity: 1; }
+    }
+
+    #sword-slash-fx {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      z-index: 49;
+      opacity: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #sword-slash-fx.active {
+      opacity: 1;
+      animation: slashFade 0.35s ease-out forwards;
+    }
+
+    @keyframes slashFade {
+      0% { opacity: 1; transform: scale(0.82); }
+      100% { opacity: 0; transform: scale(1.18); }
+    }
+
+    /* ======================== KOKO / ANAN / MAGO / DEFENSE MASKS ======================== */
+    #koko-overlay {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      opacity: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(76, 201, 240, 0.14) 0%, rgba(12, 4, 24, 0.68) 100%);
+    }
+
+    #koko-overlay.active {
+      opacity: 1;
+    }
+
+    .koko-phantom {
+      width: min(350px, 65vw);
+      text-align: center;
+      animation: kokoPhantomFloat 0.2s infinite alternate;
+    }
+
+    @keyframes kokoPhantomFloat {
+      from { transform: scale(0.98) translate(-3px, 0); opacity: 0.75; }
+      to { transform: scale(1.03) translate(3px, -2px); opacity: 0.98; }
+    }
+
+    .koko-prompt-tag {
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      color: #a8f0ff;
+      text-shadow: 2px 0 #ff2a6d, -2px 0 #05d9e8;
+    }
+
+    #anan-overlay {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      z-index: 26;
+      opacity: 0;
+      box-shadow: inset 0 0 90px rgba(201, 24, 74, 0.68);
+    }
+
+    #anan-overlay.active {
+      opacity: 1;
+      animation: ananPulse 0.45s ease-in-out infinite alternate;
+    }
+
+    #anan-overlay.mago-decoy {
+      box-shadow: inset 0 0 90px rgba(168, 85, 247, 0.55);
+      animation: magoPulse 0.45s ease-in-out infinite alternate;
+    }
+
+    @keyframes ananPulse {
+      from { box-shadow: inset 0 0 60px rgba(201, 24, 74, 0.45); }
+      to { box-shadow: inset 0 0 130px rgba(230, 57, 70, 0.88); }
+    }
+
+    @keyframes magoPulse {
+      from { box-shadow: inset 0 0 55px rgba(168, 85, 247, 0.35); }
+      to { box-shadow: inset 0 0 115px rgba(192, 132, 252, 0.75); }
+    }
+
+    .anan-red-text {
+      position: absolute;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #ff2e4c;
+      text-shadow: 0 0 16px rgba(255, 46, 76, 0.85);
+      font-size: clamp(18px, 2.4vw, 27px);
+      opacity: 0.9;
+    }
+
+    #anan-overlay.mago-decoy .anan-red-text {
+      color: #d8b4fe;
+      text-shadow: 0 0 16px rgba(192, 132, 252, 0.88);
+    }
+
+    .anan-text-top { top: 16%; left: 50%; transform: translateX(-50%); }
+    .anan-text-left { top: 44%; left: 20%; transform: rotate(-6deg); }
+    .anan-text-right { top: 48%; right: 20%; transform: rotate(5deg); }
+
+    #eyes-closed-mask {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      z-index: 32;
+      background: #010203;
+      opacity: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.08s linear, background 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    #eyes-closed-mask.active {
+      opacity: 1;
+    }
+
+    #eyes-closed-mask.active.cleared {
+      background: rgba(8, 28, 22, 0.08);
+      box-shadow: inset 0 0 70px rgba(16, 185, 129, 0.24);
+    }
+
+    .mask-status-pill {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      color: rgba(168, 240, 255, 0.85);
+      border: 1px solid rgba(168, 240, 255, 0.35);
+      padding: 10px 20px;
+      background: rgba(10, 18, 26, 0.88);
+      border-radius: 6px;
+      text-align: center;
+      min-width: 280px;
+      transition: color 0.12s ease, border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .mask-status-pill.cleared,
+    #ears-status-pill.cleared {
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.85);
+      background: rgba(6, 36, 28, 0.92);
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.42);
+    }
+
+    #ears-status-pill {
+      color: #38f2d2;
+      border-color: rgba(56, 242, 210, 0.55);
+      background: rgba(6, 12, 18, 0.94);
+    }
+
+    .av-charge-track {
+      margin-top: 7px;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .av-charge-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #38f2d2);
+      transition: width 0.04s linear, background 0.12s ease;
+    }
+
+    .av-charge-fill.cleared {
+      background: linear-gradient(90deg, #10b981, #6ee7b7);
+    }
+
+    .anan-charge-box {
+      position: absolute;
+      bottom: 22%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 250px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      background: rgba(18, 6, 12, 0.86);
+      border: 1px solid rgba(255, 46, 76, 0.45);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #fecdd3;
+    }
+
+    .anan-charge-box.hidden {
+      display: none;
+    }
+
+    #ears-covered-mask {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      z-index: 32;
+      opacity: 0;
+      border: 6px solid rgba(56, 242, 210, 0.32);
+      box-shadow: inset 0 0 80px rgba(56, 242, 210, 0.22);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 78px;
+      transition: opacity 0.08s linear, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    #ears-covered-mask.active {
+      opacity: 1;
+    }
+
+    #ears-covered-mask.active.cleared {
+      border-color: rgba(52, 211, 153, 0.72);
+      box-shadow: inset 0 0 80px rgba(16, 185, 129, 0.3);
+    }
+
+    #outage-overlay {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: rgba(1, 2, 4, 0.96);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .outage-eyes {
+      width: 110px;
+      height: 44px;
+      animation: outageFlicker 0.85s infinite;
+    }
+
+    @keyframes outageFlicker {
+      0%, 40%, 100% { opacity: 0.15; }
+      55%, 70% { opacity: 0.95; }
+    }
+
+    .outage-label {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 2px;
+      color: var(--accent-red);
+    }
+
+    /* ======================== TACTICAL RADAR DRAWER (NAMED BADGES!) ======================== */
+    #radar-drawer {
+      position: absolute;
+      inset: 0;
+      bottom: 50px;
+      z-index: 45;
+      background: #04070b;
+      border-bottom: 2px solid var(--accent-cyan);
+      display: flex;
+      flex-direction: column;
+      padding: 12px 18px 10px;
+      transform: translateY(calc(100% + 60px));
+      opacity: 0;
+      visibility: hidden;
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.16s ease, visibility 0.22s;
+      pointer-events: none;
+    }
+
+    #radar-drawer.open {
+      transform: translateY(0%);
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .radar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(56, 242, 210, 0.22);
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .radar-title {
+      color: var(--accent-cyan);
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .radar-action-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-yuki-hide {
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-color: #7dd3fc;
+      color: #e0f2fe;
+      background: rgba(14, 116, 144, 0.32);
+    }
+
+    .btn-yuki-hide.urgent {
+      border-color: #ff4d5a;
+      background: rgba(230, 57, 70, 0.38);
+      animation: ledBlink 0.35s infinite alternate;
+    }
+
+    .radar-board-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      border: 1px solid rgba(56, 242, 210, 0.2);
+      background:
+        radial-gradient(circle at 50% 50%, rgba(56, 242, 210, 0.04) 0%, transparent 70%),
+        repeating-linear-gradient(90deg, rgba(56, 242, 210, 0.03) 0 1px, transparent 1px 40px),
+        repeating-linear-gradient(0deg, rgba(56, 242, 210, 0.03) 0 1px, transparent 1px 40px),
+        #030508;
+      overflow: hidden;
+    }
+
+    #radar-links-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .cam-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: clamp(134px, 16vw, 186px);
+      height: clamp(64px, 9.4vh, 84px);
+      background: #050505;
+      border: 1px solid rgba(127, 147, 168, 0.38);
+      padding: 5px 7px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .cam-node:hover {
+      border-color: rgba(56, 242, 210, 0.7);
+    }
+
+    .cam-node.yuki-ping {
+      border-color: rgba(125, 211, 252, 0.72);
+      box-shadow: 0 0 12px rgba(125, 211, 252, 0.32);
+    }
+
+    .cam-node.emma-danger {
+      border-color: #ff2e43 !important;
+      box-shadow: 0 0 18px rgba(255, 46, 67, 0.65) !important;
+    }
+
+    .cam-node.selected {
+      background: #08181c;
+      border: 2px solid var(--accent-cyan);
+      box-shadow: 0 0 18px rgba(56, 242, 210, 0.38), inset 0 0 14px rgba(56, 242, 210, 0.14);
+      z-index: 4;
+    }
+
+    .cam-node.audio-only.selected {
+      background: #141208;
+      border-color: var(--accent-gold);
+    }
+
+    .cam-node-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      line-height: 1;
+      z-index: 2;
+      gap: 4px;
+    }
+
+    .cam-id {
+      font-weight: 800;
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+
+    .cam-node.selected .cam-id {
+      color: var(--accent-cyan);
+    }
+
+    .cam-name {
+      font-size: 10px;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cam-node.selected .cam-name {
+      color: #e8fffb;
+    }
+
+    .cam-body {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      z-index: 2;
+    }
+
+    .fog-hint {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.8px;
+      color: rgba(127, 147, 168, 0.25);
+    }
+
+    .fog-blips {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: rgba(56, 242, 210, 0.72);
+    }
+
+    .fog-blip-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.55);
+      border: 1px solid rgba(226, 232, 240, 0.7);
+      box-shadow: 0 0 6px rgba(148, 163, 184, 0.55);
+    }
+
+    .cam-node.move-pulse {
+      border-color: rgba(255, 209, 102, 0.88);
+      box-shadow: 0 0 14px rgba(255, 209, 102, 0.45);
+    }
+
+    .audio-only-tag {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--accent-gold);
+      text-align: center;
+      line-height: 1.25;
+      white-space: pre-line;
+    }
+
+    .char-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.78);
+      line-height: 1;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+      flex-shrink: 0;
+    }
+
+    .char-pill.swapped-glow {
+      border-color: #f0abfc;
+      box-shadow: 0 0 12px #d946ef;
+    }
+
+    .char-pill.mago-decoy-pill {
+      border-style: dashed;
+      opacity: 0.86;
+      animation: ledBlink 0.35s infinite alternate;
+    }
+
+    .char-pill-tag {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #f5d0fe;
+      margin-left: 2px;
+    }
+
+    .radar-char-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 10.5px;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 6px;
+      background: rgba(12, 19, 29, 0.9);
+      border: 1px solid rgba(127, 147, 168, 0.25);
+      border-radius: 3px;
+    }
+
+    .legend-chip b {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 10.5px;
+    }
+
+    .cam-node.emma-here {
+      border-color: rgba(251, 113, 133, 0.78);
+      box-shadow: 0 0 12px rgba(251, 113, 133, 0.35);
+    }
+
+    .room-clear-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: rgba(56, 242, 210, 0.45);
+    }
+
+    .graffiti-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 24% 32%, rgba(217, 70, 239, 0.92) 0 22%, transparent 24%),
+        radial-gradient(circle at 75% 28%, rgba(34, 211, 238, 0.9) 0 20%, transparent 22%),
+        radial-gradient(circle at 46% 68%, rgba(250, 204, 21, 0.9) 0 24%, transparent 26%),
+        rgba(22, 10, 32, 0.9);
+      cursor: grab;
+      padding: 4px;
+    }
+
+    .graffiti-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.72);
+      padding: 1px 6px;
+      border-radius: 3px;
+    }
+
+    .graffiti-bar {
+      width: 82%;
+      height: 5px;
+      background: rgba(0, 0, 0, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      margin-top: 4px;
+      overflow: hidden;
+    }
+
+    .graffiti-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f43f5e, #facc15, #22d3ee);
+      width: 100%;
+    }
+
+    .radar-blind-marker {
+      position: absolute;
+      bottom: 6px;
+      transform: translateX(-50%);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: rgba(230, 57, 70, 0.85);
+      border: 1px dashed rgba(230, 57, 70, 0.45);
+      background: rgba(20, 6, 10, 0.88);
+      padding: 3px 8px;
+      pointer-events: none;
+    }
+
+    .radar-blind-marker.alert {
+      color: #fff;
+      font-weight: 800;
+      border: 1.5px solid #ff2e43;
+      background: rgba(230, 57, 70, 0.82);
+      box-shadow: 0 0 16px rgba(255, 46, 67, 0.7);
+      animation: ledBlink 0.45s infinite alternate;
+    }
+
+    .radar-cell-marker {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      border: 1px solid rgba(56, 242, 210, 0.55);
+      background: rgba(8, 22, 26, 0.94);
+      padding: 3px 10px;
+      pointer-events: none;
+    }
+
+    .radar-footer-status {
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ======================== MODALS & TOAST ======================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 88;
+      background: rgba(3, 5, 8, 0.9);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-box {
+      width: min(620px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: rgba(10, 15, 22, 0.98);
+      border: 1px solid var(--accent-cyan);
+      box-shadow: 0 0 42px rgba(0, 0, 0, 0.92);
+      padding: 22px 24px;
+      text-align: center;
+    }
+
+    .modal-box.danger {
+      border-color: var(--accent-red);
+      box-shadow: 0 0 55px rgba(230, 57, 70, 0.35);
+    }
+
+    .modal-box.victory {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 55px rgba(255, 209, 102, 0.32);
+    }
+
+    .jumpscare-burst {
+      animation: jumpscarePop 0.34s cubic-bezier(0.12, 0.9, 0.28, 1);
+    }
+
+    @keyframes jumpscarePop {
+      0% { transform: scale(0.42); opacity: 0; }
+      55% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .end-portrait-slot {
+      width: 136px;
+      height: 136px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      background: rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .end-portrait-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .end-quote {
+      font-size: 14.5px;
+      font-style: italic;
+      margin: 6px 0 12px;
+      color: #fff;
+    }
+
+    .end-reason-box {
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 3px solid var(--accent-red);
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 12.5px;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .end-reason-box.victory-box {
+      border-left-color: var(--accent-gold);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .stat-cell {
+      background: rgba(255, 255, 255, 0.04);
+      padding: 7px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .stat-cell strong {
+      display: block;
+      color: var(--accent-cyan);
+      font-size: 13.5px;
+      margin-top: 2px;
+    }
+
+    .victory-clock {
+      font-family: var(--font-mono);
+      font-size: 42px;
+      font-weight: 900;
+      color: var(--accent-gold);
+      letter-spacing: 3px;
+      margin-bottom: 4px;
+    }
+
+    #toast-banner {
+      pointer-events: none;
+      position: fixed;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 86;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 14px;
+      background: rgba(6, 12, 18, 0.96);
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      opacity: 0;
+      transition: opacity 0.2s;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+    }
+
+    #toast-banner.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div class="crt-scanlines"></div>
+  <div class="crt-vignette"></div>
+  <div id="toast-banner"></div>
+
+  <!-- ======================== TITLE & NIGHT SELECTION ======================== -->
+  <section id="title-screen">
+    <div class="title-shell">
+      <div>
+        <div class="title-badge">MANOSABA // WITCH ISLAND NIGHT WATCH v2.0</div>
+        <h1 class="title-h1">魔裁：魔女岛的午夜后宫</h1>
+        <p class="title-sub">
+          二周目深夜。<strong>二阶堂希罗</strong>留守魔女岛牢房防线，从 <strong>12:00 AM</strong> 坚守至 <strong>6:00 AM</strong>。<br />
+          随夜次递进解锁 <strong>12 位少女机制</strong>：非对称换门、喷淋灭火、阳台强光、礼仪剑斩弹、灵魂换身推理与阻止艾玛见到月代雪！
+        </p>
+
+        <div class="unlock-bar">
+          <span>选择值守夜次（按夜次解锁新机制）</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="unlock-toggle-btn" id="btn-pace-toggle">⏱ 时长: 标准 3分钟 (180s)</button>
+            <button type="button" class="unlock-toggle-btn" id="btn-unlock-all">🔓 一键解锁全部夜晚</button>
+          </div>
+        </div>
+
+        <div class="night-selector" id="night-selector">
+          <button type="button" class="night-tab active" data-mode="NIGHT_1">
+            <div class="night-tab-title"><span>NIGHT 1</span><span class="clear-star hidden" id="star-NIGHT_1">★</span></div>
+            <div class="night-tab-desc">基础 5 人入门</div>
+          </button>
+          <button type="button" class="night-tab" data-mode="NIGHT_2">
+            <div class="night-tab-title"><span>NIGHT 2</span><span class="clear-star hidden" id="star-NIGHT_2">★</span></div>
+            <div class="night-tab-desc">+玛格(伪) · 梅露露(夺门)</div>
+          </button>
+          <button type="button" class="night-tab" data-mode="NIGHT_3">
+            <div class="night-tab-title"><span>NIGHT 3</span><span class="clear-star hidden" id="star-NIGHT_3">★</span></div>
+            <div class="night-tab-desc">+汉娜(阳台) · 亚里沙(火)</div>
+          </button>
+          <button type="button" class="night-tab" data-mode="NIGHT_4">
+            <div class="night-tab-title"><span>NIGHT 4</span><span class="clear-star hidden" id="star-NIGHT_4">★</span></div>
+            <div class="night-tab-desc">+奈叶香(剑) · 米莉亚(换身)</div>
+          </button>
+          <button type="button" class="night-tab" data-mode="NIGHT_5">
+            <div class="night-tab-title"><span>NIGHT 5</span><span class="clear-star hidden" id="star-NIGHT_5">★</span></div>
+            <div class="night-tab-desc">+艾玛 & 月代雪(魔女化)</div>
+          </button>
+          <button type="button" class="night-tab" data-mode="NIGHT_6">
+            <div class="night-tab-title"><span>NIGHT 6</span><span class="clear-star hidden" id="star-NIGHT_6">★</span></div>
+            <div class="night-tab-desc">终夜 · 全员高烈度大暴走</div>
+          </button>
+          <button type="button" class="night-tab" data-mode="CUSTOM">
+            <div class="night-tab-title"><span>CUSTOM</span><span class="clear-star hidden" id="star-CUSTOM">★</span></div>
+            <div class="night-tab-desc">自定义全员 AI (0–20)</div>
+          </button>
+        </div>
+
+        <div class="custom-panel hidden" id="custom-ai-panel"></div>
+
+        <div class="title-actions">
+          <button type="button" class="btn-primary" id="btn-start-game">▶ 开始深夜值守 (解锁音频)</button>
+          <button type="button" class="btn-secondary" id="btn-open-manual">📖 门型与全员对策手册</button>
+        </div>
+      </div>
+
+      <div class="briefing-card">
+        <div class="briefing-title">
+          <span id="briefing-night-label">NIGHT 1 登场威胁 // THREATS</span>
+          <span id="briefing-duration-label">180s = 6H</span>
+        </div>
+        <div class="threat-list" id="title-threat-list"></div>
+        <div class="keymap-grid">
+          <div><span class="kbd">A</span>左门落锁</div>
+          <div><span class="kbd">D</span>右门落锁</div>
+          <div><span class="kbd">Z</span>左门喷淋灭火</div>
+          <div><span class="kbd">X</span>右门喷淋灭火</div>
+          <div><span class="kbd">W/S</span>交换左右门(-2%)</div>
+          <div><span class="kbd">F</span>阳台强光(-1.5%)</div>
+          <div><span class="kbd">R</span>礼仪剑斩子弹</div>
+          <div><span class="kbd">C</span>长按反制梅露露</div>
+          <div><span class="kbd">Q</span>按住 0.9s 闭眼化解</div>
+          <div><span class="kbd">E</span>按住 0.9s 捂耳化解</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================== GAMEPLAY STAGE ======================== -->
+  <main id="game-stage" class="hidden">
+    <div id="cell-bg-layer">
+      <img id="cell-bg-img" class="hidden" alt="Cell Background" />
+      <svg id="cell-wireframe-svg" viewBox="0 0 1280 720" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="cellFloorGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#070d14" />
+            <stop offset="100%" stop-color="#0d1824" />
+          </linearGradient>
+          <radialGradient id="ceilingLamp" cx="50%" cy="28%" r="48%">
+            <stop offset="0%" stop-color="rgba(56,242,210,0.14)" />
+            <stop offset="100%" stop-color="transparent" />
+          </radialGradient>
+        </defs>
+        <polygon points="270,92 1010,92 1280,0 0,0" fill="#060a10" stroke="rgba(56,242,210,0.12)" stroke-width="1"/>
+        <polygon points="270,555 1010,555 1280,720 0,720" fill="url(#cellFloorGrad)" stroke="rgba(56,242,210,0.16)" stroke-width="1"/>
+        <rect x="270" y="92" width="740" height="463" fill="#070c12" stroke="rgba(56,242,210,0.2)" stroke-width="1.2"/>
+        <rect x="0" y="0" width="1280" height="720" fill="url(#ceilingLamp)" />
+        <g stroke="rgba(56,242,210,0.2)" stroke-width="1.3" fill="rgba(10,18,26,0.5)">
+          <rect x="545" y="425" width="190" height="82" />
+          <line x1="565" y1="507" x2="565" y2="555" />
+          <line x1="715" y1="507" x2="715" y2="555" />
+          <rect x="598" y="378" width="84" height="42" stroke="rgba(56,242,210,0.4)" />
+        </g>
+        <g stroke="rgba(56,242,210,0.08)" stroke-width="1">
+          <line x1="400" y1="555" x2="310" y2="720" />
+          <line x1="640" y1="555" x2="640" y2="720" />
+          <line x1="880" y1="555" x2="970" y2="720" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Top HUD -->
+    <div class="hud-top-left">
+      <button type="button" class="hud-icon-btn" id="btn-pause">⏸ 暂停 [Esc]</button>
+      <div class="volume-wrap">
+        <button type="button" class="hud-icon-btn" id="btn-mute">🔊</button>
+        <input type="range" id="volume-slider" min="0" max="100" value="75" aria-label="主音量" />
+      </div>
+    </div>
+
+    <div class="hud-top-center">
+      <button type="button" class="btn-swap-doors" id="btn-swap-doors">⇄ 交换左右门位置 (-2% 电量) [W/S]</button>
+      <div class="swap-progress-track" id="swap-progress-track">
+        <div class="swap-progress-fill" id="swap-progress-fill"></div>
+      </div>
+    </div>
+
+    <div class="hud-top-right">
+      <div class="clock-display" id="hud-clock">12:00 AM</div>
+      <div class="night-display" id="hud-night">NIGHT 1</div>
+    </div>
+
+    <!-- Main 3-Column Cell Grid -->
+    <div class="cell-main-grid">
+      <!-- LEFT DOOR -->
+      <div class="door-column type-spiked" id="door-col-left" data-side="left">
+        <div class="door-frame-wrap">
+          <div class="door-corridor-void"></div>
+          <div class="door-always-frame" id="door-frame-bg-left"></div>
+          <svg class="blind-cue-spear" id="cue-spear-left" viewBox="0 0 120 90">
+            <line x1="120" y1="45" x2="22" y2="45" stroke="#8a1f2b" stroke-width="5" />
+            <polygon points="4,45 34,33 26,45 34,57" fill="#e63946" stroke="#ffccd5" stroke-width="1.2" />
+            <circle cx="14" cy="45" r="14" fill="rgba(230,57,70,0.22)" />
+          </svg>
+          <svg class="blind-cue-shadow" id="cue-shadow-left" viewBox="0 0 140 90">
+            <path d="M18,88 C20,56 36,36 58,34 C72,33 82,42 89,52 C102,54 116,66 122,88 Z" fill="#050507" stroke="rgba(247,127,0,0.65)" stroke-width="1.6"/>
+            <circle cx="52" cy="49" r="3" fill="#f77f00" /><circle cx="64" cy="50" r="3" fill="#f77f00" />
+          </svg>
+          <div class="blind-cue-fire" id="cue-fire-left"></div>
+          <svg class="blind-cue-milia" id="cue-milia-left" viewBox="0 0 120 140">
+            <ellipse cx="60" cy="42" rx="22" ry="24" fill="rgba(168,85,247,0.3)" stroke="#d946ef" stroke-width="2" stroke-dasharray="4 3"/>
+            <path d="M26,136 C30,86 42,70 60,70 C78,70 90,86 94,136 Z" fill="rgba(88,28,135,0.45)" stroke="#e879f9" stroke-width="2"/>
+            <text x="60" y="47" fill="#f5d0fe" font-size="11" font-family="sans-serif" text-anchor="middle">米莉亚?</text>
+          </svg>
+          <div class="water-spray-fx" id="spray-fx-left"></div>
+          <div class="door-panel-visual" id="door-visual-left"></div>
+        </div>
+
+        <div class="door-control-card">
+          <div class="door-identity-banner spiked" id="door-banner-left">
+            <span id="door-name-left">⚠ 带刺小窗门</span>
+            <span id="door-icon-left">🌵</span>
+          </div>
+          <div class="door-counter-pills">
+            <span id="door-desc-left" style="color:#ffd8a8;">🛡防雪莉 · ❌惧蕾雅</span>
+            <div class="blind-led-wrap">
+              <div class="blind-led" id="blind-led-left"></div>
+              <span>盲区</span>
+            </div>
+          </div>
+          <div class="door-btn-row">
+            <button type="button" class="btn-door-lock" id="btn-lock-left">
+              <span>左门 [A]</span>
+              <span class="door-lock-state" id="lock-label-left">开启</span>
+            </button>
+            <button type="button" class="btn-door-spray hidden" id="btn-spray-left" title="浇灭火焰攻击 (-1.5%电量)">💦喷淋[Z]</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CENTER COLUMN: BALCONY + MELULU + POWER + SENSORY/SWORD -->
+      <div class="cell-center-column">
+        <div>
+          <!-- 中央高空阳台 (Night 3+ 汉娜) -->
+          <div class="balcony-zone hidden" id="balcony-zone">
+            <div class="balcony-header">
+              <span>CENTER BALCONY // 中央高空阳台</span>
+              <span id="balcony-status-tag" style="color:#a78bfa;">空中平静</span>
+            </div>
+            <div class="balcony-bars"></div>
+            <div class="hannah-silhouette" id="hannah-silhouette">
+              <svg viewBox="0 0 220 120" width="88%">
+                <path d="M110,60 C72,18 22,22 14,48 C34,58 68,66 110,68 C152,66 186,58 206,48 C198,22 148,18 110,60 Z" fill="rgba(167,139,250,0.28)" stroke="#c4b5fd" stroke-width="2"/>
+                <circle cx="110" cy="54" r="14" fill="#1e1b4b" stroke="#e9d5ff" stroke-width="2"/>
+                <circle cx="104" cy="53" r="2.5" fill="#f0abfc"/><circle cx="116" cy="53" r="2.5" fill="#f0abfc"/>
+                <text x="110" y="96" fill="#e9d5ff" font-size="11" font-family="sans-serif" text-anchor="middle">汉娜逼近阳台！按 [F] 强光闪击</text>
+              </svg>
+            </div>
+            <div class="balcony-flash-fx" id="balcony-flash-fx"></div>
+            <div class="balcony-controls">
+              <button type="button" class="btn-balcony-flash" id="btn-balcony-flash">☀ 阳台强光闪击 (-1.5% 电量) [F]</button>
+            </div>
+          </div>
+
+          <!-- 梅露露门控入侵面板 (Night 2+) -->
+          <div class="melulu-panel hidden" id="melulu-panel">
+            <div class="melulu-row">
+              <span id="melulu-title" style="color:#ffd166;">⚠ 梅露露门控入侵度</span>
+              <span id="melulu-pct">0%</span>
+            </div>
+            <div class="melulu-bar-track">
+              <div class="melulu-bar-fill" id="melulu-bar-fill"></div>
+            </div>
+            <button type="button" class="btn-melulu-purge" id="btn-melulu-purge">🛠 长按反制门控入侵 [C]</button>
+          </div>
+        </div>
+
+        <div class="hiro-center-presence" id="hiro-center-presence">
+          <div class="hiro-center-circle" title="二阶堂希罗">希</div>
+          <div class="hiro-center-sub">二阶堂希罗 · 值守中</div>
+        </div>
+
+        <div class="cell-center-bottom-area">
+          <div class="cell-center-bottom-row">
+            <div class="hud-bottom-left">
+              <div class="power-line">Power left: <span id="hud-power">100%</span></div>
+              <div class="usage-row">
+                <span>Usage:</span>
+                <div class="usage-bars" id="usage-bars">
+                  <div class="usage-pip lvl-1 on"></div>
+                  <div class="usage-pip lvl-2"></div>
+                  <div class="usage-pip lvl-3"></div>
+                  <div class="usage-pip lvl-4"></div>
+                  <div class="usage-pip lvl-5"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="hud-bottom-center">
+              <button type="button" class="btn-sword-slash hidden" id="btn-sword-slash">⚔ 礼仪剑斩弹 [R]</button>
+              <button type="button" class="btn-sensory" id="btn-close-eyes">👁 闭眼转身 [Q]</button>
+              <button type="button" class="btn-sensory" id="btn-cover-ears">👂 捂住耳朵 [E]</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT DOOR -->
+      <div class="door-column type-solid" id="door-col-right" data-side="right">
+        <div class="door-frame-wrap">
+          <div class="door-corridor-void"></div>
+          <div class="door-always-frame" id="door-frame-bg-right"></div>
+          <svg class="blind-cue-spear" id="cue-spear-right" viewBox="0 0 120 90">
+            <line x1="120" y1="45" x2="22" y2="45" stroke="#8a1f2b" stroke-width="5" />
+            <polygon points="4,45 34,33 26,45 34,57" fill="#e63946" stroke="#ffccd5" stroke-width="1.2" />
+            <circle cx="14" cy="45" r="14" fill="rgba(230,57,70,0.22)" />
+          </svg>
+          <svg class="blind-cue-shadow" id="cue-shadow-right" viewBox="0 0 140 90">
+            <path d="M18,88 C20,56 36,36 58,34 C72,33 82,42 89,52 C102,54 116,66 122,88 Z" fill="#050507" stroke="rgba(247,127,0,0.65)" stroke-width="1.6"/>
+            <circle cx="52" cy="49" r="3" fill="#f77f00" /><circle cx="64" cy="50" r="3" fill="#f77f00" />
+          </svg>
+          <div class="blind-cue-fire" id="cue-fire-right"></div>
+          <svg class="blind-cue-milia" id="cue-milia-right" viewBox="0 0 120 140">
+            <ellipse cx="60" cy="42" rx="22" ry="24" fill="rgba(168,85,247,0.3)" stroke="#d946ef" stroke-width="2" stroke-dasharray="4 3"/>
+            <path d="M26,136 C30,86 42,70 60,70 C78,70 90,86 94,136 Z" fill="rgba(88,28,135,0.45)" stroke="#e879f9" stroke-width="2"/>
+            <text x="60" y="47" fill="#f5d0fe" font-size="11" font-family="sans-serif" text-anchor="middle">米莉亚?</text>
+          </svg>
+          <div class="water-spray-fx" id="spray-fx-right"></div>
+          <div class="door-panel-visual" id="door-visual-right"></div>
+        </div>
+
+        <div class="door-control-card">
+          <div class="door-identity-banner solid" id="door-banner-right">
+            <span id="door-name-right">🛡 全封闭厚门</span>
+            <span id="door-icon-right">🧱</span>
+          </div>
+          <div class="door-counter-pills">
+            <span id="door-desc-right" style="color:#ffd6da;">🛡防蕾雅 · ❌惧雪莉</span>
+            <div class="blind-led-wrap">
+              <div class="blind-led" id="blind-led-right"></div>
+              <span>盲区</span>
+            </div>
+          </div>
+          <div class="door-btn-row">
+            <button type="button" class="btn-door-lock" id="btn-lock-right">
+              <span>右门 [D]</span>
+              <span class="door-lock-state" id="lock-label-right">开启</span>
+            </button>
+            <button type="button" class="btn-door-spray hidden" id="btn-spray-right" title="浇灭火焰攻击 (-1.5%电量)">💦喷淋[X]</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="radar-toggle-bar">
+      <button type="button" class="btn-radar-toggle" id="btn-radar-toggle">▲ 打开战术雷达地图 [Space]</button>
+    </div>
+
+    <!-- Overlays -->
+    <div id="nanoka-overlay">
+      <div class="sniper-laser"></div>
+      <div class="sniper-reticle" id="sniper-reticle-txt">⚠ 狙击锁定！准备按 [R] 礼仪剑斩弹</div>
+      <div class="sniper-bullet" id="sniper-bullet"></div>
+    </div>
+
+    <div id="sword-slash-fx">
+      <svg viewBox="0 0 400 240" width="60%">
+        <path d="M25,210 Q190,110 375,25 Q210,145 45,220 Z" fill="#e0fbfc" stroke="#38f2d2" stroke-width="4" />
+      </svg>
+    </div>
+
+    <div id="koko-overlay">
+      <div class="koko-phantom">
+        <svg viewBox="0 0 240 160" width="100%">
+          <ellipse cx="120" cy="80" rx="86" ry="44" fill="rgba(5,12,24,0.72)" stroke="#4cc9f0" stroke-width="2.5" />
+          <circle cx="120" cy="80" r="24" fill="none" stroke="#ff2a6d" stroke-width="2.5" stroke-dasharray="8 5" />
+          <circle cx="120" cy="80" r="10" fill="#4cc9f0" />
+        </svg>
+        <div class="koko-prompt-tag" id="koko-prompt-tag">快闭上眼睛！按住 [Q] 蓄满 0.9s 化解</div>
+        <div class="av-charge-track" style="max-width:220px;margin:7px auto 0;"><div class="av-charge-fill" id="koko-charge-fill"></div></div>
+      </div>
+    </div>
+
+    <div id="anan-overlay">
+      <div class="anan-red-text anan-text-top" id="anan-txt-top">【吾辈命令：听着】</div>
+      <div class="anan-red-text anan-text-left" id="anan-txt-left">「吾辈」</div>
+      <div class="anan-red-text anan-text-right" id="anan-txt-right">快捂住耳朵！[按住 E]</div>
+      <div class="anan-charge-box" id="anan-charge-box">
+        <div id="anan-charge-label">快捂住耳朵！按住 [E] 蓄满 0.9s 化解</div>
+        <div class="av-charge-track"><div class="av-charge-fill" id="anan-charge-fill" style="background:linear-gradient(90deg,#f43f5e,#38f2d2);"></div></div>
+      </div>
+    </div>
+
+    <div id="eyes-closed-mask">
+      <div class="mask-status-pill" id="eyes-status-pill">
+        <div id="eyes-status-text">已闭上眼睛 // 闭眼转身屏蔽中（松开 Q 恢复）</div>
+        <div class="av-charge-track hidden" id="eyes-charge-track"><div class="av-charge-fill" id="eyes-charge-fill"></div></div>
+      </div>
+    </div>
+    <div id="ears-covered-mask">
+      <div class="mask-status-pill" id="ears-status-pill">
+        <div id="ears-status-text">已捂住耳朵 // 隔音衰减 90%（松开 E 恢复）</div>
+        <div class="av-charge-track hidden" id="ears-charge-track"><div class="av-charge-fill" id="ears-charge-fill"></div></div>
+      </div>
+    </div>
+
+    <div id="outage-overlay" class="hidden">
+      <svg class="outage-eyes" viewBox="0 0 110 44"><circle cx="32" cy="22" r="7" fill="#e63946" /><circle cx="78" cy="22" r="7" fill="#e63946" /></svg>
+      <div class="outage-label">POWER DEPLETED // 全屋断电跳闸</div>
+    </div>
+
+    <!-- ======================== TACTICAL RADAR DRAWER ======================== -->
+    <section id="radar-drawer" aria-label="战术雷达地图">
+      <div class="radar-header">
+        <div class="radar-title">◎ TACTICAL RADAR // 战争迷雾单点侦察（单字代表各角色）</div>
+        <div class="radar-action-strip">
+          <span id="milia-swap-pill" class="hidden" style="color:#f0abfc;font-weight:700;">⇄ 灵魂置换激活中！</span>
+          <button type="button" class="btn-yuki-hide hidden" id="btn-block-emma">🚫 阻止艾玛见到月代雪 (-1% 电量)</button>
+        </div>
+      </div>
+      <div class="radar-char-legend" id="radar-char-legend"></div>
+
+      <div class="radar-board-wrap" id="radar-board">
+        <svg id="radar-links-svg" viewBox="0 0 1000 500" preserveAspectRatio="none">
+          <g stroke="rgba(56,242,210,0.28)" stroke-width="2" stroke-dasharray="6 5" fill="none">
+            <line x1="500" y1="68" x2="500" y2="165" />
+            <line x1="210" y1="165" x2="790" y2="165" />
+            <line x1="210" y1="165" x2="210" y2="275" />
+            <line x1="210" y1="275" x2="500" y2="165" />
+            <line x1="210" y1="275" x2="365" y2="315" />
+            <line x1="500" y1="165" x2="365" y2="315" />
+            <line x1="500" y1="165" x2="635" y2="315" />
+            <line x1="790" y1="165" x2="790" y2="275" />
+            <line x1="790" y1="165" x2="635" y2="315" />
+            <!-- 4A to 6 & 6 to 4B -->
+            <line x1="635" y1="315" x2="790" y2="275" />
+            <line x1="790" y1="275" x2="635" y2="425" />
+            <!-- 2A to 3 & 2B -->
+            <line x1="365" y1="315" x2="185" y2="415" />
+            <line x1="365" y1="315" x2="365" y2="425" />
+            <line x1="635" y1="315" x2="635" y2="425" />
+            <line x1="365" y1="425" x2="365" y2="475" stroke="rgba(230,57,70,0.45)" />
+            <line x1="635" y1="425" x2="635" y2="475" stroke="rgba(230,57,70,0.45)" />
+            <line x1="365" y1="475" x2="635" y2="475" stroke="rgba(56,242,210,0.38)" />
+            <!-- CAM 8 Aerial path to Central Balcony -->
+            <line x1="800" y1="68" x2="500" y2="68" stroke="rgba(167,139,250,0.3)" />
+          </g>
+        </svg>
+
+        <div class="cam-node" data-cam="1A" style="left:50%;top:13.6%"></div>
+        <div class="cam-node" data-cam="8" style="left:80%;top:13.6%"></div>
+        <div class="cam-node" data-cam="5" style="left:21%;top:33%"></div>
+        <div class="cam-node" data-cam="1B" style="left:50%;top:33%"></div>
+        <div class="cam-node" data-cam="7" style="left:79%;top:33%"></div>
+        <div class="cam-node" data-cam="1C" style="left:21%;top:55%"></div>
+        <div class="cam-node audio-only" data-cam="6" style="left:79%;top:55%"></div>
+        <div class="cam-node" data-cam="2A" style="left:36.5%;top:63%"></div>
+        <div class="cam-node" data-cam="4A" style="left:63.5%;top:63%"></div>
+        <div class="cam-node" data-cam="3" style="left:18.5%;top:83%"></div>
+        <div class="cam-node" data-cam="2B" style="left:36.5%;top:84%"></div>
+        <div class="cam-node" data-cam="4B" style="left:63.5%;top:84%"></div>
+
+        <div class="radar-blind-marker" id="radar-blind-left" style="left:32%">左门盲区 (无视野)</div>
+        <div class="radar-cell-marker"><span class="char-pill" style="background:#38f2d2;color:#041214;width:20px;height:20px;font-size:11px;border-color:#eafffb;">希</span><span>希罗的牢房 / 中央阳台</span></div>
+        <div class="radar-blind-marker" id="radar-blind-right" style="left:68%">右门盲区 (无视野)</div>
+      </div>
+
+      <div class="radar-footer-status">
+        <span id="radar-selected-info">当前视野：未选中节点（点击房间框查看详细姓名铭牌）</span>
+        <span id="emma-alert-pill" class="hidden" style="color:#ff4d5a;font-weight:700;"></span>
+        <span id="kitchen-alert-pill" style="color:#ffd166;opacity:0;">🔊 CAM 6 厨房拾音器：东走廊锅碗声响！</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================== MANUAL MODAL ======================== -->
+  <div id="manual-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="text-align:left;max-width:680px;">
+      <div class="briefing-title" style="margin-bottom:10px;">
+        <span>WITCH ISLAND MANUAL // 非对称门型与全 12 人对策手册</span>
+        <button type="button" class="hud-icon-btn" id="btn-close-manual">✕ 关闭</button>
+      </div>
+      <div style="font-size:12.5px;line-height:1.65;color:var(--text-main);">
+        <p style="margin:0 0 8px;"><strong>【非对称门型】</strong>（开启时门框常驻对应尖刺/厚板标识与颜色徽章）：</p>
+        <ul style="margin:0 0 10px;padding-left:18px;color:var(--text-dim);">
+          <li><strong style="color:#ffd8a8;">⚠ 带刺小窗门 (🌵)</strong>：落锁 <strong style="color:#ffd166;">专防 橘雪莉</strong>（尖刺阻止怪力抓握）；但无法挡 <strong>莲见蕾雅</strong> 的长矛！</li>
+          <li><strong style="color:#ffd6da;">🛡 全封闭厚门 (🧱)</strong>：落锁 <strong style="color:#ffd166;">专防 莲见蕾雅</strong>；但会被 <strong>橘雪莉</strong> 用怪力强行掰开！</li>
+          <li><strong>门位交换 [W/S]</strong>：耗电 <code>2%</code>，冷却 <code>1.0s</code>，换完后双门自动解锁需手动补锁 [A]/[D]。</li>
+        </ul>
+        <p style="margin:0 0 8px;"><strong>【12 位少女机制速查】</strong>：</p>
+        <ul style="margin:0;padding-left:18px;color:var(--text-dim);">
+          <li><strong>蕾雅 / 雪莉</strong>：走廊进盲区 4.0s 后突袭，看门缝红矛/黑影与听立体声脚步辨认，锁对门型挡回。</li>
+          <li><strong>诺亚</strong>：给雷达房间喷涂鸦（上限 3 格），打开雷达拖动擦拭或连点 5 次清理。</li>
+          <li><strong>可可 / 安安</strong>：2.2s 内按住 <kbd>Q</kbd>(闭眼) / <kbd>E</kbd>(捂耳) 蓄力条仅需 <code>0.9s</code> 满即瞬破（中途微滑不秒死，赶点按住自动延宽护航至 3.1s，满条变绿即可松手）。</li>
+          <li><strong>玛格 (Night 2+)</strong>：发假雷达问号点，并模仿安安响起<strong>走调双响铃+蓝紫伪字</strong>（无害，勿误按 E 浪费操作）。</li>
+          <li><strong>梅露露 (Night 2+)</strong>：系统入侵条涨至 100% 会夺门控权 8s；随时长按 <kbd>C</kbd> 约 2.2s 压回 0%。</li>
+          <li><strong>汉娜 (Night 3+)</strong>：沿 CAM 8 夜空飞至<strong>中央阳台</strong>，现身时按 <kbd>F</kbd> 释放强光闪击 (-1.5%电) 击退。</li>
+          <li><strong>亚里沙 (Night 3+)</strong>：物理火焰攻击左右门，普通门锁会被烧穿，直接按 <kbd>Z</kbd>(左)/<kbd>X</kbd>(右) 喷淋灭火 (-1.5%电)。</li>
+          <li><strong>奈叶香 (Night 4+)</strong>：枪栓锁定 1.2s 后开枪，1.0s 内按 <kbd>R</kbd> 用<strong>礼仪剑</strong>斩断子弹。</li>
+          <li><strong>米莉亚 (Night 4+)</strong>：随机与一名物理攻击者互换身体 20s！看门外米莉亚传出的真实脚步/火焰声辨别体内灵魂。</li>
+          <li><strong>艾玛 & 月代雪 (Night 5+)</strong>：各自独立在地图出现！艾玛(艾)巡逻接近月代雪(雪)时雷达闪烁红警，点击<strong>【🚫 阻止艾玛见到月代雪 (-1% 电量)】</strong>降下隔离闸并引开艾玛；若让艾玛撞见同格的月代雪会瞬间<strong>魔女化即死</strong>！</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== PAUSE MODAL ======================== -->
+  <div id="pause-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:400px;">
+      <div class="title-badge" style="margin-bottom:8px;">SYSTEM PAUSED</div>
+      <h2 style="margin:0 0 8px;">值守已暂停</h2>
+      <p style="margin:0 0 16px;font-size:13px;color:var(--text-dim);">所有角色 AI、电量消耗与计时器均已冻结。</p>
+      <div style="display:flex;gap:10px;">
+        <button type="button" class="btn-primary" id="btn-resume-game">▶ 继续值守 [Esc]</button>
+        <button type="button" class="btn-secondary" id="btn-quit-to-title">返回标题</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== END MODAL ======================== -->
+  <div id="end-modal" class="modal-backdrop hidden">
+    <div class="modal-box" id="end-modal-box">
+      <div id="end-victory-header" class="hidden">
+        <div class="victory-clock">6:00 AM</div>
+        <h2 style="margin:0 0 6px;color:#fff;">黎明已至 · 魔女岛牢房守卫成功</h2>
+      </div>
+      <div id="end-gameover-header" class="hidden">
+        <div class="end-portrait-slot" id="end-portrait-slot"></div>
+        <h2 id="end-killer-title" style="margin:0 0 4px;color:var(--accent-red);"></h2>
+      </div>
+
+      <p class="end-quote" id="end-quote"></p>
+      <div class="end-reason-box" id="end-reason-box"></div>
+
+      <div class="stats-grid">
+        <div class="stat-cell">剩余电量<strong id="stat-power">0%</strong></div>
+        <div class="stat-cell">存活时间<strong id="stat-time">00:00</strong></div>
+        <div class="stat-cell">换门 / 喷淋 / 强光<strong id="stat-actions">0 / 0 / 0</strong></div>
+        <div class="stat-cell">擦涂鸦 / 斩弹 / 抗干扰<strong id="stat-counters">0 / 0 / 0</strong></div>
+      </div>
+
+      <div style="display:flex;gap:10px;">
+        <button type="button" class="btn-primary" id="btn-retry-night">↻ 立即重新值守</button>
+        <button type="button" class="btn-secondary" id="btn-back-title">返回选关界面</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /**
+   * ============================================================================
+   * 1. 扩展素材字典 (ASSET_CONFIG) —— 12 角色全覆盖
+   * ============================================================================
+   */
+  const ASSET_CONFIG = {
+    cellBg: null,
+    characters: {
+      hiro:   { name: '二阶堂希罗', short: '希', roleTag: '守卫', color: '#38f2d2', avatarUrl: null },
+      leya:   { name: '莲见蕾雅',   short: '蕾', roleTag: '长矛', color: '#e63946', avatarUrl: null, tachieUrl: null, voiceCueUrl: null, voiceAttackUrl: null, brief: '1A出发长矛突袭，仅【全封闭厚门】落锁可挡！', quote: '「小窗后面可是毫无防备呢，希罗——！」' },
+      sheryl: { name: '橘雪莉',     short: '橘', roleTag: '怪力', color: '#f77f00', avatarUrl: null, tachieUrl: null, voiceCueUrl: null, voiceAttackUrl: null, brief: '1C出发怪力破门，能掰开厚门，仅【带刺小窗门】尖刺可阻其抓握！', quote: '「没有尖刺阻挡的话，这种铁门我单手就能掰开哦！」' },
+      noah:   { name: '城崎诺亚',   short: '诺', roleTag: '涂鸦', color: '#d946ef', avatarUrl: null, voiceCueUrl: null, brief: '全图游走喷涂彩色涂鸦屏蔽雷达；拖动或连点5次擦拭。', quote: '「嘻嘻，希罗的雷达被涂得漂漂亮亮了！」' },
+      koko:   { name: '泽渡可可',   short: '可', roleTag: '视线', color: '#4cc9f0', avatarUrl: null, tachieUrl: null, voiceCueUrl: null, voiceAttackUrl: null, brief: '突发视觉模糊抖动。2.2s 内按住 [Q] 蓄力 0.9s 满即瞬破！', quote: '「呐希罗，盯着镜头里的我看看嘛——」' },
+      anan:   { name: '夏目安安',   short: '安', roleTag: '铃声', color: '#c9184a', avatarUrl: null, tachieUrl: null, voiceCueUrl: null, voiceAttackUrl: null, brief: '清脆三连铃与暗红吾辈言灵。2.2s 内按住 [E] 蓄力 0.9s 满即瞬破！', quote: '「【吾辈命令】现在立刻向吾辈屈服！」' },
+      mago:   { name: '宝生玛格',   short: '玛', roleTag: '假讯', color: '#a855f7', avatarUrl: null, brief: '在雷达投射带问号假点，并模仿安安发走调假铃（无害，勿误按 E）。', quote: '「嘿嘿，上当捂耳朵了吧~」' },
+      meruru: { name: '冰上梅露露', short: '梅', roleTag: '夺门', color: '#fbbf24', avatarUrl: null, brief: '持续入侵门控条；随时长按 [C] 约2.2s压回，满100%夺走门控8s！', quote: '「门锁的权限，先借我保管一下咯~」' },
+      hannah: { name: '远野汉娜',   short: '汉', roleTag: '飞翼', color: '#818cf8', avatarUrl: null, tachieUrl: null, brief: '沿 CAM 8 空中飞临中央阳台！现身时按 [F] 强光闪击(-1.5%)击退。', quote: '「从天而降的阳台突袭，大意了吧！」' },
+      arisa:  { name: '紫藤亚里沙', short: '亚', roleTag: '火焰', color: '#ff5400', avatarUrl: null, tachieUrl: null, brief: '火焰攻击左右门（普通门锁无效），直接按 [Z/X] 喷淋灭火(-1.5%)！', quote: '「区区铁门，烧融了不就好了吗！」' },
+      nanoka: { name: '黑部奈叶香', short: '奈', roleTag: '狙击', color: '#f43f5e', avatarUrl: null, tachieUrl: null, brief: '枪栓锁定1.2s后开枪，1.0s内按 [R] 挥舞礼仪剑斩断子弹！', quote: '「……目标静止，一击贯穿。」' },
+      milia:  { name: '佐伯米莉亚', short: '米', roleTag: '换身', color: '#c084fc', avatarUrl: null, tachieUrl: null, brief: '随机与物理攻击者互换身体20s！听门外真实脚步/火声辨别灵魂。', quote: '「猜猜看，这具身体里现在住着谁呢？」' },
+      emma:   { name: '樱羽艾玛',   short: '艾', roleTag: '巡逻', color: '#fb7185', avatarUrl: null, tachieUrl: null, brief: '全图巡逻！接近月代雪(雪)时须点击【🚫 阻止艾玛见到月代雪 (-1%)】，见雪即魔女化！', quote: '「……雪？！为什么你会在那里……！！（魔女化暴走）」' },
+      yuki:   { name: '月代雪',     short: '雪', roleTag: '目标', color: '#38bdf8', avatarUrl: null, brief: '独立在各房间隐匿现身（无攻击性），必须阻止艾玛(艾)走进她所在房间！', quote: '「……别让艾玛见到我。」' }
+    },
+    audioOverrides: {}
+  };
+
+  /**
+   * ============================================================================
+   * 2. 关卡配置、地图拓扑与常量
+   * ============================================================================
+   */
+  const DOOR_TYPES = {
+    SPIKED_WINDOW: { id: 'SPIKED_WINDOW', name: '⚠ 带刺小窗门', icon: '🌵', desc: '🛡防雪莉 · ❌惧蕾雅', cls: 'spiked' },
+    SOLID_HEAVY:   { id: 'SOLID_HEAVY',   name: '🛡 全封闭厚门', icon: '🧱', desc: '🛡防蕾雅 · ❌惧雪莉', cls: 'solid' }
+  };
+
+  const CAMERAS = {
+    '1A': { id: '1A', name: '集会大厅', audioOnly: false, neighbors: ['1B'] },
+    '8':  { id: '8',  name: '外部夜空', audioOnly: false, neighbors: [] },
+    '5':  { id: '5',  name: '杂物仓库', audioOnly: false, neighbors: ['1B', '1C'] },
+    '1B': { id: '1B', name: '食堂',     audioOnly: false, neighbors: ['1A', '5', '7', '1C', '2A', '4A'] },
+    '7':  { id: '7',  name: '盥洗室',   audioOnly: false, neighbors: ['1B', '4A'] },
+    '1C': { id: '1C', name: '图书室',   audioOnly: false, neighbors: ['5', '1B', '2A'] },
+    '6':  { id: '6',  name: '厨房',     audioOnly: true,  neighbors: ['7', '4A', '4B'] },
+    '2A': { id: '2A', name: '西走廊',   audioOnly: false, neighbors: ['1B', '1C', '3', '2B'] },
+    '4A': { id: '4A', name: '东走廊',   audioOnly: false, neighbors: ['1B', '7', '6', '4B'] },
+    '3':  { id: '3',  name: '医务室',   audioOnly: false, neighbors: ['2A'] },
+    '2B': { id: '2B', name: '西走廊拐角', audioOnly: false, neighbors: ['2A'] },
+    '4B': { id: '4B', name: '东走廊拐角', audioOnly: false, neighbors: ['4A', '6'] }
+  };
+
+  const GROUND_VISUAL_CAMS = ['1A', '5', '1B', '7', '1C', '2A', '4A', '3', '2B', '4B'];
+  const DEFAULT_NIGHT_SECONDS = 180;
+  const FAST_NIGHT_SECONDS = 120;
+  const AV_REACT_WINDOW = 2.2;
+  const AV_CHARGE_TIME = 0.9;
+  const AV_DECAY_RATE = 75;
+  const AV_MAX_ESCORT = 3.12;
+  const AV_TOTAL_DURATION = 3.0;
+  const STORAGE_KEY = 'manosaba_witch_island_v2';
+
+  const NIGHT_PRESETS = {
+    NIGHT_1: {
+      label: 'NIGHT 1 · 初夜防线',
+      ai: { leya: 8, sheryl: 9, noah: 7, koko: 8, anan: 8, mago: 0, meruru: 0, hannah: 0, arisa: 0, nanoka: 0, milia: 0, emma: 0 }
+    },
+    NIGHT_2: {
+      label: 'NIGHT 2 · 幻听渗透',
+      ai: { leya: 9, sheryl: 10, noah: 8, koko: 8, anan: 8, mago: 9, meruru: 9, hannah: 0, arisa: 0, nanoka: 0, milia: 0, emma: 0 }
+    },
+    NIGHT_3: {
+      label: 'NIGHT 3 · 双翼烈焰',
+      ai: { leya: 9, sheryl: 10, noah: 9, koko: 9, anan: 9, mago: 9, meruru: 10, hannah: 10, arisa: 10, nanoka: 0, milia: 0, emma: 0 }
+    },
+    NIGHT_4: {
+      label: 'NIGHT 4 · 枪火置换',
+      ai: { leya: 10, sheryl: 10, noah: 9, koko: 9, anan: 9, mago: 10, meruru: 10, hannah: 10, arisa: 10, nanoka: 10, milia: 10, emma: 0 }
+    },
+    NIGHT_5: {
+      label: 'NIGHT 5 · 魔女危机',
+      ai: { leya: 11, sheryl: 11, noah: 10, koko: 10, anan: 10, mago: 10, meruru: 11, hannah: 11, arisa: 11, nanoka: 11, milia: 11, emma: 11 }
+    },
+    NIGHT_6: {
+      label: 'NIGHT 6 · 终夜暴走',
+      ai: { leya: 14, sheryl: 14, noah: 13, koko: 14, anan: 14, mago: 13, meruru: 14, hannah: 14, arisa: 14, nanoka: 14, milia: 13, emma: 14 }
+    }
+  };
+
+  const AI_KEYS = ['leya', 'sheryl', 'noah', 'koko', 'anan', 'mago', 'meruru', 'hannah', 'arisa', 'nanoka', 'milia', 'emma'];
+
+  /**
+   * ============================================================================
+   * 3. Web Audio API 实时合成器 (SoundEngine)
+   * ============================================================================
+   */
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.masterGain = null;
+      this.noiseBuffer = null;
+      this.volume = 0.75;
+      this.muted = false;
+      this.earsCovered = false;
+      this.activeKokoNodes = null;
+    }
+
+    init() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        this.ctx = new AudioCtx();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.connect(this.ctx.destination);
+        this.noiseBuffer = this._createNoiseBuffer(2.0);
+        this._updateMasterGain();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    }
+
+    setVolume(v) { this.volume = Math.max(0, Math.min(1, v)); this._updateMasterGain(); }
+    setMuted(m) { this.muted = Boolean(m); this._updateMasterGain(); }
+    setEarsCovered(c) { this.earsCovered = Boolean(c); this._updateMasterGain(); }
+
+    _updateMasterGain() {
+      if (!this.ctx || !this.masterGain) return;
+      const atten = this.earsCovered ? 0.1 : 1.0;
+      this.masterGain.gain.setTargetAtTime(this.muted ? 0 : this.volume * atten, this.ctx.currentTime, 0.02);
+    }
+
+    _createNoiseBuffer(seconds) {
+      const len = Math.floor(this.ctx.sampleRate * seconds);
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      return buf;
+    }
+
+    _panner(pan) {
+      if (typeof this.ctx.createStereoPanner === 'function') {
+        const p = this.ctx.createStereoPanner();
+        p.pan.value = Math.max(-1, Math.min(1, pan));
+        p.connect(this.masterGain);
+        return p;
+      }
+      return this.masterGain;
+    }
+
+    playRadarToggle(opening = true) {
+      this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(opening ? 880 : 1200, now);
+      osc.frequency.exponentialRampToValueAtTime(opening ? 1320 : 760, now + 0.05);
+      g.gain.setValueAtTime(0.13, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+      osc.connect(g); g.connect(this.masterGain);
+      osc.start(now); osc.stop(now + 0.06);
+    }
+
+    playDoorLock(locked = true, pan = 0) {
+      this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const out = this._panner(pan);
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(locked ? 110 : 75, now);
+      osc.frequency.exponentialRampToValueAtTime(locked ? 38 : 115, now + 0.24);
+      g.gain.setValueAtTime(0.42, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.connect(g); g.connect(out);
+      osc.start(now); osc.stop(now + 0.26);
+    }
+
+    playDoorSwap() {
+      this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const lfo = this.ctx.createOscillator();
+      const lg = this.ctx.createGain();
+      const f = this.ctx.createBiquadFilter();
+      const g = this.ctx.createGain();
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(220, now);
+      lfo.type = 'triangle'; lfo.frequency.setValueAtTime(5.5, now);
+      lg.gain.setValueAtTime(80, now);
+      lfo.connect(lg); lg.connect(osc.frequency);
+      f.type = 'lowpass'; f.frequency.setValueAtTime(680, now);
+      g.gain.setValueAtTime(0.01, now);
+      g.gain.linearRampToValueAtTime(0.2, now + 0.08);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+      osc.connect(f); f.connect(g); g.connect(this.masterGain);
+      osc.start(now); lfo.start(now);
+      osc.stop(now + 1.02); lfo.stop(now + 1.02);
+    }
+
+    playFootsteps(soulId, pan = 0) {
+      this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const out = this._panner(pan);
+      if (soulId === 'arisa') {
+        // 亚里沙：烈焰噼啪燃烧脉冲
+        const n = this.ctx.createBufferSource();
+        n.buffer = this.noiseBuffer;
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 1.2;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.28, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        n.connect(bp); bp.connect(g); g.connect(out);
+        n.start(now); n.stop(now + 0.48);
+        return;
+      }
+      const offsets = soulId === 'leya' ? [0, 0.34] : (soulId === 'milia' ? [0] : [0, 0.16, 0.34]);
+      const freq = soulId === 'leya' ? 120 : 210;
+      const dur = soulId === 'leya' ? 0.18 : 0.11;
+      offsets.forEach((off) => {
+        const t = now + off;
+        const n = this.ctx.createBufferSource();
+        n.buffer = this.noiseBuffer;
+        const f = this.ctx.createBiquadFilter();
+        f.type = 'lowpass'; f.frequency.setValueAtTime(freq, t);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(soulId === 'milia' ? 0.14 : (soulId === 'leya' ? 0.4 : 0.34), t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        n.connect(f); f.connect(g); g.connect(out);
+        n.start(t); n.stop(t + dur + 0.02);
+      });
+    }
+
+    playSpearClang(pan = 0) {
+      this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime; const out = this._panner(pan);
+      [1450, 2180, 320].forEach((freq, i) => {
+        const osc = this.ctx.createOscillator(); const g = this.ctx.createGain();
+        osc.type = i === 2 ? 'triangle' : 'sine'; osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.22, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+        osc.connect(g); g.connect(out); osc.start(now); osc.stop(now + 0.6);
+      });
+    }
+
+    playSpikeRepel(pan = 0) {
+      this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime; const out = this._panner(pan);
+      const osc = this.ctx.createOscillator(); const g = this.ctx.createGain();
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(1650, now);
+      osc.frequency.exponentialRampToValueAtTime(480, now + 0.36);
+      g.gain.setValueAtTime(0.16, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+      osc.connect(g); g.connect(out); osc.start(now); osc.stop(now + 0.4);
+    }
+
+    playWaterSpray(pan = 0) {
+      this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime; const out = this._panner(pan);
+      const n = this.ctx.createBufferSource(); n.buffer = this.noiseBuffer;
+      const hp = this.ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1600;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.32, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+      n.connect(hp); hp.connect(g); g.connect(out);
+      n.start(now); n.stop(now + 0.58);
+    }
+
+    playBalconyFlash() {
+      this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator(); const g = this.ctx.createGain();
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(980, now);
+      osc.frequency.exponentialRampToValueAtTime(2200, now + 0.08);
+      g.gain.setValueAtTime(0.24, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.connect(g); g.connect(this.masterGain); osc.start(now); osc.stop(now + 0.28);
+    }
+
+    playWingBeat() {
+      this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      [0, 0.22].forEach((off) => {
+        const t = now + off;
+        const n = this.ctx.createBufferSource(); n.buffer = this.noiseBuffer;
+        const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.01, t); g.gain.linearRampToValueAtTime(0.28, t + 0.06);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+        n.connect(lp); lp.connect(g); g.connect(this.masterGain);
+        n.start(t); n.stop(t + 0.2);
+      });
+    }
+
+    playGunBolt() {
+      this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      [0, 0.11].forEach((off, idx) => {
+        const t = now + off;
+        const osc = this.ctx.createOscillator(); const g = this.ctx.createGain();
+        osc.type = 'square'; osc.frequency.setValueAtTime(idx ? 1480 : 940, t);
+        g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+        osc.connect(g); g.connect(this.masterGain); osc.start(t); osc.stop(t + 0.07);
+      });
+    }
+
+    playGunShot() {
+      this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const n = this.ctx.createBufferSource(); n.buffer = this.noiseBuffer;
+      const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(2400, now);
+      lp.frequency.exponentialRampToValueAtTime(300, now + 0.35);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.45, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+      n.connect(lp); lp.connect(g); g.connect(this.masterGain); n.start(now); n.stop(now + 0.38);
+    }
+
+    playSwordSlash(hit = true) {
+      this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator(); const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(hit ? 2850 : 640, now);
+      osc.frequency.exponentialRampToValueAtTime(hit ? 4100 : 280, now + 0.14);
+      g.gain.setValueAtTime(hit ? 0.3 : 0.16, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + (hit ? 0.38 : 0.16));
+      osc.connect(g); g.connect(this.masterGain); osc.start(now); osc.stop(now + 0.4);
+    }
+
+    playSoulSwapCue() {
+      this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator(); const g = this.ctx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(620, now);
+      osc.frequency.exponentialRampToValueAtTime(1180, now + 0.25);
+      g.gain.setValueAtTime(0.16, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.connect(g); g.connect(this.masterGain); osc.start(now); osc.stop(now + 0.3);
+    }
+
+    playKitchenClatter() {
+      this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime; const out = this._panner(0.65);
+      [0, 0.16, 0.34].forEach((off) => {
+        const t = now + off; const freq = 950 + Math.random() * 1600;
+        const osc = this.ctx.createOscillator(); const g = this.ctx.createGain();
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+        osc.connect(g); g.connect(out); osc.start(t); osc.stop(t + 0.15);
+      });
+    }
+
+    playSprayPaint() {
+      this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const n = this.ctx.createBufferSource(); n.buffer = this.noiseBuffer;
+      const bp = this.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1800;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.18, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+      n.connect(bp); bp.connect(g); g.connect(this.masterGain); n.start(now); n.stop(now + 0.42);
+    }
+
+    playWipeScrub() {
+      this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const n = this.ctx.createBufferSource(); n.buffer = this.noiseBuffer;
+      const bp = this.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2300;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.11, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      n.connect(bp); bp.connect(g); g.connect(this.masterGain); n.start(now); n.stop(now + 0.08);
+    }
+
+    playBellRing(isFakeMago = false) {
+      this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const freqs = isFakeMago ? [1680, 1340] : [2400, 3600];
+      freqs.forEach((f, idx) => {
+        const osc = this.ctx.createOscillator(); const g = this.ctx.createGain();
+        osc.type = isFakeMago ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(f, now);
+        if (isFakeMago) osc.frequency.linearRampToValueAtTime(f * 0.88, now + 0.35);
+        g.gain.setValueAtTime(idx === 0 ? 0.22 : 0.12, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+        osc.connect(g); g.connect(this.masterGain); osc.start(now); osc.stop(now + 0.58);
+      });
+    }
+
+    startKokoDrone(duration = AV_TOTAL_DURATION) {
+      this.stopKokoDrone(); this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator(); osc.type = 'sawtooth'; osc.frequency.setValueAtTime(55, now);
+      const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 340;
+      const bg = this.ctx.createGain(); bg.gain.setValueAtTime(0.18, now);
+      const lfo = this.ctx.createOscillator(); lfo.frequency.value = 6.0;
+      const lg = this.ctx.createGain(); lg.gain.value = 0.1;
+      lfo.connect(lg); lg.connect(bg.gain);
+      osc.connect(lp); lp.connect(bg); bg.connect(this.masterGain);
+      osc.start(now); lfo.start(now); osc.stop(now + duration); lfo.stop(now + duration);
+      this.activeKokoNodes = { osc, lfo };
+    }
+
+    stopKokoDrone() {
+      if (this.activeKokoNodes) {
+        try { this.activeKokoNodes.osc.stop(); this.activeKokoNodes.lfo.stop(); } catch {}
+        this.activeKokoNodes = null;
+      }
+    }
+
+    playDefenseSuccess() {
+      this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      [660, 990].forEach((freq, idx) => {
+        const t = now + idx * 0.055;
+        const osc = this.ctx.createOscillator(); const g = this.ctx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(0.16, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+        osc.connect(g); g.connect(this.masterGain);
+        osc.start(t); osc.stop(t + 0.26);
+      });
+    }
+
+    playPowerOut() {
+      this.stopKokoDrone(); this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator(); const g = this.ctx.createGain();
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(32, now + 1.15);
+      g.gain.setValueAtTime(0.32, now); g.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+      osc.connect(g); g.connect(this.masterGain); osc.start(now); osc.stop(now + 1.22);
+    }
+
+    playDawnChime() {
+      this.stopKokoDrone(); this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const t = now + i * 0.24;
+        const osc = this.ctx.createOscillator(); const g = this.ctx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.22, t + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 1.6);
+        osc.connect(g); g.connect(this.masterGain); osc.start(t); osc.stop(t + 1.65);
+      });
+    }
+
+    playJumpscare() {
+      this.stopKokoDrone(); this.init(); if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      [190, 275, 410].forEach((freq) => {
+        const osc = this.ctx.createOscillator(); const g = this.ctx.createGain();
+        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.linearRampToValueAtTime(freq * 1.4, now + 0.18);
+        g.gain.setValueAtTime(0.24, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+        osc.connect(g); g.connect(this.masterGain); osc.start(now); osc.stop(now + 0.75);
+      });
+    }
+  }
+
+  /**
+   * ============================================================================
+   * 4. 游戏状态模型 (GameState)
+   * ============================================================================
+   */
+  class GameState {
+    constructor() {
+      this.reset('NIGHT_1', NIGHT_PRESETS.NIGHT_1.ai, DEFAULT_NIGHT_SECONDS);
+    }
+
+    reset(mode, aiLevels, nightDuration = DEFAULT_NIGHT_SECONDS) {
+      this.status = 'TITLE';
+      this.mode = mode;
+      this.ai = { ...aiLevels };
+      this.nightDuration = nightDuration;
+      this.elapsedTime = 0;
+      this.power = 100.0;
+      this.usageLevel = 1;
+
+      this.leftDoorType = 'SPIKED_WINDOW';
+      this.rightDoorType = 'SOLID_HEAVY';
+      this.leftLocked = false;
+      this.rightLocked = false;
+      this.swapCooldown = 0;
+      this.swapFlipped = false;
+      this.sprayCooldown = { left: 0, right: 0 };
+      this.sprayFxTimer = { left: 0, right: 0 };
+
+      this.radarOpen = false;
+      this.selectedCam = null;
+      this.sensoryDefense = null; // null | 'EYES_CLOSED' | 'EARS_COVERED' | 'MELULU_PURGE'
+      this.defenseClearedBanner = null; // null | 'EYES_CLOSED' | 'EARS_COVERED'
+
+      this.positions = {
+        leya: '1A',
+        sheryl: '1C',
+        noah: '1B',
+        arisa: '1A',
+        milia: '1B',
+        emma: '7',
+        yuki: '5',
+        hannah: '8'
+      };
+
+      this.graffiti = {};
+      this.movePulse = {};
+      GROUND_VISUAL_CAMS.forEach((id) => { this.graffiti[id] = 0; this.movePulse[id] = 0; });
+      this.movePulse['8'] = 0; this.movePulse['6'] = 0;
+
+      this.blindSpots = { left: null, right: null }; // { bodyId, soulId, timer, stepRepeatTimer }
+      this.doorMutexCooldown = 0;
+
+      // New Mechanics State
+      this.avEvent = null; // { charId: 'koko' | 'anan' | 'mago', elapsed, bellStep }
+      this.magoDecoyRoom = null;
+      this.magoDecoyTimer = 0;
+
+      this.melulu = { progress: 0, hijackedTimer: 0 };
+      this.hannah = { stage: 0, balconyTimer: 0, flashCooldown: 0, flashFxTimer: 0 }; // stage 0: far, 1: diving, 2: at balcony
+      this.nanoka = { active: false, phase: 'IDLE', timer: 0, swordCooldown: 0, slashFxTimer: 0 };
+      this.miliaSwap = { active: false, partnerId: null, timer: 0 };
+      this.emmaGuard = { blockCooldown: 0, dangerTimer: 0 };
+
+      this.kitchenAlertTimer = 0;
+      this.outage = { active: false, elapsed: 0 };
+      this.stats = { swaps: 0, sprays: 0, flashes: 0, graffitiCleaned: 0, slashes: 0, avSurvived: 0 };
+      this.outcome = { killer: null, title: '', quote: '', reason: '', tip: '' };
+    }
+
+    getCurrentHour() { return Math.min(6, Math.floor(this.elapsedTime / (this.nightDuration / 6))); }
+    getClockLabel() { const h = this.getCurrentHour(); return h === 0 ? '12:00 AM' : `${h}:00 AM`; }
+
+    getRoomOccupants(camId) {
+      const list = [];
+      if (this.positions.leya === camId && this.ai.leya > 0) list.push('leya');
+      if (this.positions.sheryl === camId && this.ai.sheryl > 0) list.push('sheryl');
+      if (this.positions.noah === camId && this.ai.noah > 0) list.push('noah');
+      if (this.positions.arisa === camId && this.ai.arisa > 0) list.push('arisa');
+      if (this.positions.milia === camId && this.ai.milia > 0) list.push('milia');
+      if (this.positions.emma === camId && this.ai.emma > 0) list.push('emma');
+      if (this.positions.yuki === camId && this.ai.emma > 0) list.push('yuki');
+      if (this.positions.hannah === camId && this.ai.hannah > 0) list.push('hannah');
+      return list;
+    }
+
+    getGraffitiCount() {
+      let c = 0;
+      for (const id of GROUND_VISUAL_CAMS) if (this.graffiti[id] > 0) c++;
+      return c;
+    }
+
+    // 米莉亚换身后，返回该物理身体此刻真正的“灵魂能力”
+    getEffectiveSoul(bodyId) {
+      if (!this.miliaSwap.active) return bodyId;
+      if (bodyId === 'milia') return this.miliaSwap.partnerId;
+      if (bodyId === this.miliaSwap.partnerId) return 'milia'; // 原攻击者此刻体内是无害米莉亚
+      return bodyId;
+    }
+  }
+
+  /**
+   * ============================================================================
+   * 5. AI 导演与全部 12 角色博弈引擎 (AIDirector)
+   * ============================================================================
+   */
+  class AIDirector {
+    constructor(state, sound, onUpdate, onEnd, onToast) {
+      this.state = state;
+      this.sound = sound;
+      this.onUpdate = onUpdate;
+      this.onEnd = onEnd;
+      this.onToast = onToast;
+
+      this.corridorActors = {};
+      this.noahMoveTimer = 5;
+      this.noahSprayTimer = 14;
+      this.avCooldown = 11;
+      this.nextAvChoice = 'koko';
+      this.magoRadarTimer = 14;
+      this.hannahTimer = 7;
+      this.nanokaCooldown = 14;
+      this.miliaSwapCooldown = 18;
+      this.emmaTimer = 5.5;
+    }
+
+    startNight() {
+      const st = this.state;
+      this._initCorridorActor('leya', '1A', 5.4);
+      this._initCorridorActor('sheryl', '1C', 5.0);
+      this._initCorridorActor('arisa', '1A', 5.8);
+      this._initCorridorActor('milia', '1B', 6.0);
+
+      this.noahMoveTimer = 5.5;
+      this.noahSprayTimer = this._rand(13.0, 16.0);
+      this.avCooldown = 11.5;
+      this.nextAvChoice = 'koko';
+      this.magoRadarTimer = 13.0;
+      this.hannahTimer = 8.0;
+      this.nanokaCooldown = 15.0;
+      this.miliaSwapCooldown = 18.0;
+      this.emmaTimer = 5.5;
+      this.yukiMoveTimer = 14.0;
+      st.positions.noah = '1B';
+      st.positions.emma = '7';
+      st.positions.yuki = ['5', '3'][Math.floor(Math.random() * 2)];
+    }
+
+    _rand(a, b) { return a + Math.random() * (b - a); }
+
+    _initCorridorActor(id, spawn, interval) {
+      const goLeft = Math.random() < 0.5;
+      let route;
+      if (id === 'leya' || id === 'arisa') {
+        route = goLeft
+          ? ['1A', '1B', '2A', '2B', 'BLIND_LEFT']
+          : (Math.random() < 0.45 ? ['1A', '1B', '4A', '6', '4B', 'BLIND_RIGHT'] : ['1A', '1B', '4A', '4B', 'BLIND_RIGHT']);
+      } else if (id === 'sheryl') {
+        route = goLeft
+          ? (Math.random() < 0.5 ? ['1C', '5', '1B', '2A', '2B', 'BLIND_LEFT'] : ['1C', '2A', '2B', 'BLIND_LEFT'])
+          : (Math.random() < 0.4 ? ['1C', '1B', '4A', '6', '4B', 'BLIND_RIGHT'] : ['1C', '1B', '4A', '4B', 'BLIND_RIGHT']);
+      } else {
+        route = goLeft ? ['1B', '2A', '2B', 'BLIND_LEFT'] : ['1B', '4A', '4B', 'BLIND_RIGHT'];
+      }
+      this.state.positions[id] = spawn;
+      this.corridorActors[id] = { spawn, interval, timer: interval, route, stepIdx: 0, detour: 0, blockedDelay: 0 };
+    }
+
+    tick(dt) {
+      const st = this.state;
+      if (st.status !== 'PLAYING') return;
+
+      st.elapsedTime += dt;
+      if (st.elapsedTime >= st.nightDuration) {
+        st.elapsedTime = st.nightDuration;
+        this._triggerVictory();
+        return;
+      }
+
+      if (st.kitchenAlertTimer > 0) st.kitchenAlertTimer = Math.max(0, st.kitchenAlertTimer - dt);
+      if (st.sprayCooldown.left > 0) st.sprayCooldown.left = Math.max(0, st.sprayCooldown.left - dt);
+      if (st.sprayCooldown.right > 0) st.sprayCooldown.right = Math.max(0, st.sprayCooldown.right - dt);
+      if (st.sprayFxTimer.left > 0) st.sprayFxTimer.left = Math.max(0, st.sprayFxTimer.left - dt);
+      if (st.sprayFxTimer.right > 0) st.sprayFxTimer.right = Math.max(0, st.sprayFxTimer.right - dt);
+      if (st.hannah.flashCooldown > 0) st.hannah.flashCooldown = Math.max(0, st.hannah.flashCooldown - dt);
+      if (st.hannah.flashFxTimer > 0) st.hannah.flashFxTimer = Math.max(0, st.hannah.flashFxTimer - dt);
+      if (st.nanoka.swordCooldown > 0) st.nanoka.swordCooldown = Math.max(0, st.nanoka.swordCooldown - dt);
+      if (st.nanoka.slashFxTimer > 0) st.nanoka.slashFxTimer = Math.max(0, st.nanoka.slashFxTimer - dt);
+      if (st.emmaGuard.blockCooldown > 0) st.emmaGuard.blockCooldown = Math.max(0, st.emmaGuard.blockCooldown - dt);
+      Object.keys(st.movePulse).forEach((k) => {
+        if (st.movePulse[k] > 0) st.movePulse[k] = Math.max(0, st.movePulse[k] - dt);
+      });
+
+      if (st.outage.active) {
+        st.outage.elapsed += dt;
+        if (st.outage.elapsed >= 3.5) {
+          this._triggerGameOver('leya', '全屋断电 · 黑暗突袭', '电力耗尽后铁门弹开，失守于黑暗之中！', '留意功耗控制、减少无效锁门及空喷耗电。');
+        }
+        this.onUpdate();
+        return;
+      }
+
+      // 门位交换 1.0s
+      if (st.swapCooldown > 0) {
+        st.swapCooldown = Math.max(0, st.swapCooldown - dt);
+        if (!st.swapFlipped && st.swapCooldown <= 0.5) {
+          const prev = st.leftDoorType;
+          st.leftDoorType = st.rightDoorType;
+          st.rightDoorType = prev;
+          st.leftLocked = false;
+          st.rightLocked = false;
+          st.swapFlipped = true;
+        }
+        if (st.swapCooldown === 0) {
+          st.leftLocked = false;
+          st.rightLocked = false;
+          st.swapFlipped = false;
+        }
+      }
+
+      // 功耗计算
+      let flags = 0;
+      if (st.radarOpen) flags++;
+      if (st.leftLocked) flags++;
+      if (st.rightLocked) flags++;
+      st.usageLevel = st.swapCooldown > 0 ? Math.min(5, 1 + flags + 1) : (1 + flags);
+      st.power = Math.max(0, st.power - (0.15 + flags * 0.22) * dt);
+      if (st.power <= 0) { this._enterPowerOutage(); return; }
+
+      if (st.doorMutexCooldown > 0) st.doorMutexCooldown = Math.max(0, st.doorMutexCooldown - dt);
+
+      // 核心调度顺序：先处理 AV / 奈叶香，再处理宽限暂停的门外 / 阳台 / 艾玛
+      this._tickAVInterference(dt);
+      if (st.status !== 'PLAYING') return;
+
+      this._tickNanoka(dt);
+      if (st.status !== 'PLAYING') return;
+
+      const gracePaused = Boolean(st.avEvent || st.nanoka.active);
+      if (!gracePaused) {
+        this._tickBlindSpots(dt);
+        if (st.status !== 'PLAYING') return;
+
+        this._tickHannah(dt);
+        if (st.status !== 'PLAYING') return;
+      }
+
+      this._tickMelulu(dt);
+      this._tickMagoRadar(dt);
+      this._tickMiliaSwap(dt);
+      this._tickCorridorActors(dt);
+      this._tickNoah(dt);
+      this._tickEmmaAndYuki(dt, gracePaused);
+
+      this.onUpdate();
+    }
+
+    _enterPowerOutage() {
+      const st = this.state;
+      st.power = 0; st.outage.active = true; st.outage.elapsed = 0;
+      st.leftLocked = false; st.rightLocked = false; st.radarOpen = false;
+      st.sensoryDefense = null; st.avEvent = null; st.nanoka.active = false;
+      this.sound.setEarsCovered(false); this.sound.playPowerOut();
+      this.onUpdate();
+    }
+
+    _tickAVInterference(dt) {
+      const st = this.state;
+      if (st.avEvent) {
+        const ev = st.avEvent;
+        ev.charge = ev.charge || 0;
+        ev.elapsed += dt;
+        if (ev.charId === 'anan' || ev.charId === 'mago') {
+          const isFake = ev.charId === 'mago';
+          if (ev.bellStep === 0) { this.sound.playBellRing(isFake); ev.bellStep = 1; }
+          else if (ev.bellStep === 1 && ev.elapsed >= (isFake ? 0.85 : 0.8)) { this.sound.playBellRing(isFake); ev.bellStep = 2; }
+          else if (ev.bellStep === 2 && ev.elapsed >= 1.6 && !isFake) { this.sound.playBellRing(false); ev.bellStep = 3; }
+        }
+
+        if (ev.charId === 'mago') {
+          if (ev.elapsed >= AV_TOTAL_DURATION) {
+            st.avEvent = null;
+            this.avCooldown = this._rand(11.0, 16.5);
+          }
+          return;
+        }
+
+        const req = ev.charId === 'koko' ? 'EYES_CLOSED' : 'EARS_COVERED';
+        if (st.sensoryDefense === req) {
+          ev.charge = Math.min(100, ev.charge + (100 / AV_CHARGE_TIME) * dt);
+        } else {
+          ev.charge = Math.max(0, ev.charge - AV_DECAY_RATE * dt);
+        }
+
+        if (ev.charge >= 99.9) {
+          this.sound.stopKokoDrone();
+          this.sound.playDefenseSuccess();
+          st.defenseClearedBanner = req;
+          st.stats.avSurvived++;
+          st.avEvent = null;
+          // GracePeriod: 恢复门外和阳台计时器至少 1.8s
+          if (st.blindSpots.left && st.blindSpots.left.timer < 1.8) st.blindSpots.left.timer = 1.8;
+          if (st.blindSpots.right && st.blindSpots.right.timer < 1.8) st.blindSpots.right.timer = 1.8;
+          if (st.hannah.stage === 2 && st.hannah.balconyTimer < 1.8) st.hannah.balconyTimer = 1.8;
+          this.avCooldown = this._rand(11.0, 16.5);
+          return;
+        }
+
+        const missedReaction = ev.elapsed >= AV_REACT_WINDOW && st.sensoryDefense !== req && ev.charge <= 0;
+        const escortTimeout = ev.elapsed >= AV_MAX_ESCORT;
+        if (missedReaction || escortTimeout) {
+          if (ev.charId === 'koko') {
+            this._triggerGameOver(
+              'koko',
+              '泽渡可可 · 视觉直视冲击',
+              escortTimeout
+                ? '未在护航极限 3.1s 内将 [Q] 闭眼蓄力填满 0.9s。'
+                : '未在 2.2s 反应窗内按住 [Q] 闭眼充能抗干扰。',
+              '屏幕模糊抖动时立刻按住 Q 蓄满 0.9s，满条变绿瞬破后即可松手！'
+            );
+          } else {
+            this._triggerGameOver(
+              'anan',
+              '夏目安安 · 吾辈红字精神冲击',
+              escortTimeout
+                ? '未在护航极限 3.1s 内将 [E] 捂耳蓄力填满 0.9s。'
+                : '未在 2.2s 反应窗内按住 [E] 捂耳充能抗干扰。',
+              '听到纯正三连铃+暗红吾辈字纹时立刻按住 E 蓄满 0.9s，满条变绿瞬破即可松手！'
+            );
+          }
+          return;
+        }
+        return;
+      }
+
+      if (st.nanoka.active) return; // 错峰：奈叶香瞄准射击期间不撞可可/安安
+
+      const pool = [];
+      if (st.ai.koko > 0) pool.push('koko');
+      if (st.ai.anan > 0) pool.push('anan');
+      if (st.ai.mago > 0) pool.push('mago');
+      if (pool.length === 0) return;
+
+      this.avCooldown -= dt;
+      if (this.avCooldown <= 0) {
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+        st.defenseClearedBanner = null;
+        st.avEvent = { charId: chosen, elapsed: 0, bellStep: 0, charge: 0 };
+        if (chosen === 'koko') this.sound.startKokoDrone(AV_MAX_ESCORT);
+      }
+    }
+
+    _tickNanoka(dt) {
+      const st = this.state;
+      if (st.ai.nanoka <= 0) return;
+
+      const nk = st.nanoka;
+      if (!nk.active) {
+        if (st.avEvent) return; // 错峰
+        this.nanokaCooldown -= dt;
+        if (this.nanokaCooldown <= 0) {
+          nk.active = true;
+          nk.phase = 'AIMING';
+          nk.timer = 1.2;
+          this.sound.playGunBolt();
+        }
+        return;
+      }
+
+      nk.timer -= dt;
+      if (nk.phase === 'AIMING' && nk.timer <= 0) {
+        nk.phase = 'FIRING';
+        nk.timer = 1.0;
+        this.sound.playGunShot();
+      } else if (nk.phase === 'FIRING' && nk.timer <= 0) {
+        this._triggerGameOver(
+          'nanoka',
+          '黑部奈叶香 · 狙击贯穿抓包',
+          '枪声响起后未在 1.0 秒内按下 [R] 挥动礼仪剑格挡子弹！',
+          '听到枪栓上膛声出现红色激光瞄准线后，在枪响瞬间按 R 斩断子弹！'
+        );
+      }
+    }
+
+    _tickHannah(dt) {
+      const st = this.state;
+      if (st.ai.hannah <= 0) return;
+      const hn = st.hannah;
+
+      if (hn.stage === 2) {
+        hn.balconyTimer -= dt;
+        if (hn.balconyTimer <= 0) {
+          this._triggerGameOver(
+            'hannah',
+            '远野汉娜 · 中央阳台空降突袭',
+            '汉娜飞抵中央阳台铁窗外蓄力完毕，未用强光将其击退！',
+            '听到振翅声看到中央阳台出现翼影时，立刻点击或按 [F] 释放强光闪击 (-1.5%电)！'
+          );
+        }
+        return;
+      }
+
+      this.hannahTimer -= dt;
+      if (this.hannahTimer <= 0) {
+        this.hannahTimer = Math.max(4.5, 8.5 - st.ai.hannah * 0.18);
+        if (Math.random() < Math.min(0.9, 0.28 + st.ai.hannah * 0.03 + st.getCurrentHour() * 0.04)) {
+          hn.stage++;
+          if (hn.stage === 2) {
+            st.positions.hannah = 'BALCONY';
+            hn.balconyTimer = 4.5;
+            this.sound.playWingBeat();
+          }
+        }
+      }
+    }
+
+    _tickMelulu(dt) {
+      const st = this.state;
+      if (st.ai.meruru <= 0) return;
+      const ml = st.melulu;
+
+      if (ml.hijackedTimer > 0) {
+        ml.hijackedTimer = Math.max(0, ml.hijackedTimer - dt);
+        if (ml.hijackedTimer === 0) {
+          ml.progress = 0;
+          this.onToast('门控权限已自动重启恢复！');
+        }
+        return;
+      }
+
+      if (st.sensoryDefense === 'MELULU_PURGE') {
+        ml.progress = Math.max(0, ml.progress - (100 / 2.2) * dt); // 约 2.2s 清零
+      } else {
+        const rate = 2.6 + st.ai.meruru * 0.28 + st.getCurrentHour() * 0.35;
+        ml.progress = Math.min(100, ml.progress + rate * dt);
+        if (ml.progress >= 100) {
+          ml.hijackedTimer = 8.0;
+          this.onToast('⚠ 梅露露夺走了左右门控制权 (8秒)！');
+        }
+      }
+    }
+
+    _tickMagoRadar(dt) {
+      const st = this.state;
+      if (st.magoDecoyTimer > 0) {
+        st.magoDecoyTimer = Math.max(0, st.magoDecoyTimer - dt);
+        if (st.magoDecoyTimer === 0) st.magoDecoyRoom = null;
+      }
+      if (st.ai.mago <= 0) return;
+      this.magoRadarTimer -= dt;
+      if (this.magoRadarTimer <= 0) {
+        this.magoRadarTimer = this._rand(11, 17);
+        st.magoDecoyRoom = GROUND_VISUAL_CAMS[Math.floor(Math.random() * GROUND_VISUAL_CAMS.length)];
+        st.magoDecoyTimer = 7.5;
+      }
+    }
+
+    _tickMiliaSwap(dt) {
+      const st = this.state;
+      if (st.ai.milia <= 0) return;
+
+      if (st.miliaSwap.active) {
+        st.miliaSwap.timer -= dt;
+        if (st.miliaSwap.timer <= 0) {
+          st.miliaSwap.active = false;
+          st.miliaSwap.partnerId = null;
+          this.sound.playSoulSwapCue();
+          this.onToast('⇄ 灵魂置换已解除，各自恢复原身！');
+          this.miliaSwapCooldown = this._rand(18, 26);
+        }
+        return;
+      }
+
+      this.miliaSwapCooldown -= dt;
+      if (this.miliaSwapCooldown <= 0) {
+        const candidates = ['leya', 'sheryl', 'arisa'].filter(
+          (id) => st.ai[id] > 0 && !st.positions[id].startsWith('BLIND_')
+        );
+        if (candidates.length > 0 && !st.positions.milia.startsWith('BLIND_')) {
+          st.miliaSwap.active = true;
+          st.miliaSwap.partnerId = candidates[Math.floor(Math.random() * candidates.length)];
+          st.miliaSwap.timer = 20.0;
+          this.sound.playSoulSwapCue();
+          this.onToast('⚠ [灵魂置换] 米莉亚 ⇄ ？？？ 互换身体 (20s)！请听门外声音辨别');
+        } else {
+          this.miliaSwapCooldown = 3.0;
+        }
+      }
+    }
+
+    _tickBlindSpots(dt) {
+      const st = this.state;
+      ['left', 'right'].forEach((side) => {
+        const bs = st.blindSpots[side];
+        if (!bs || st.status !== 'PLAYING') return;
+        bs.timer -= dt;
+        bs.stepRepeatTimer -= dt;
+        const pan = side === 'left' ? -0.88 : 0.88;
+        if (bs.stepRepeatTimer <= 0 && bs.timer > 0.6) {
+          this.sound.playFootsteps(bs.soulId, pan);
+          bs.stepRepeatTimer = 1.65;
+        }
+        if (bs.timer <= 0) {
+          this._resolveBlindSpotAttack(side, bs.bodyId, bs.soulId);
+        }
+      });
+    }
+
+    _resolveBlindSpotAttack(side, bodyId, soulId) {
+      const st = this.state;
+      const doorType = side === 'left' ? st.leftDoorType : st.rightDoorType;
+      const isLocked = side === 'left' ? st.leftLocked : st.rightLocked;
+      const pan = side === 'left' ? -0.88 : 0.88;
+
+      if (soulId === 'milia') {
+        // 无害米莉亚灵魂（包含原本无害的米莉亚或空壳）
+        st.blindSpots[side] = null;
+        st.doorMutexCooldown = 3.0;
+        this._resetActorToSpawn(bodyId);
+        return;
+      }
+
+      const displayBodyName = ASSET_CONFIG.characters[bodyId].name;
+      const actualSoulName = ASSET_CONFIG.characters[soulId].name;
+      const disguiseNote = bodyId !== soulId ? `（米莉亚当前体内灵魂实为 ${actualSoulName}！）` : '';
+
+      if (soulId === 'leya') {
+        if (doorType === 'SOLID_HEAVY' && isLocked) {
+          this.sound.playSpearClang(pan);
+          st.blindSpots[side] = null;
+          st.doorMutexCooldown = 5.0;
+          this._resetActorToSpawn(bodyId);
+        } else {
+          this._triggerGameOver(
+            bodyId,
+            `${displayBodyName} · 长矛突刺抓包`,
+            `该侧未能用【全封闭厚门】落锁阻挡长矛突刺。${disguiseNote}`,
+            '听到沉重脚步或见到红矛寒光，务必确保该侧为【全封闭厚门】并落锁！'
+          );
+        }
+      } else if (soulId === 'sheryl') {
+        if (doorType === 'SPIKED_WINDOW' && isLocked) {
+          this.sound.playSpikeRepel(pan);
+          st.blindSpots[side] = null;
+          st.doorMutexCooldown = 5.0;
+          this._resetActorToSpawn(bodyId);
+        } else {
+          this._triggerGameOver(
+            bodyId,
+            `${displayBodyName} · 怪力强行掰门抓包`,
+            `该侧未能用【带刺小窗门】落锁阻挡其发力（全封闭厚门缺乏尖刺阻拦，被徒手强行掰开）。${disguiseNote}`,
+            '听到门外急促重踏或见到橙眸力士黑影，务必确保该侧为【带刺小窗门】并落锁！'
+          );
+        }
+      } else if (soulId === 'arisa') {
+        // 亚里沙火焰攻击普通门锁无效，只能靠喷淋灭火提前击退！
+        this._triggerGameOver(
+          bodyId,
+          `${displayBodyName} · 炽热烈焰烧穿铁门`,
+          `普通门锁无法抵挡高温火焰！未及时按喷淋灭火导致门体被烧穿。${disguiseNote}`,
+          '门缝爆出烈焰火光与燃烧声时，立即按 [Z](左门) / [X](右门) 喷淋灭火 (-1.5%)！'
+        );
+      }
+    }
+
+    _resetActorToSpawn(id) {
+      const actor = this.corridorActors[id];
+      if (actor) this._initCorridorActor(id, actor.spawn, actor.interval);
+    }
+
+    _canEnterGroundCam(camId) {
+      if (camId === '6' || camId.startsWith('BLIND_')) return true;
+      const physCount = ['leya', 'sheryl', 'arisa', 'milia'].filter(
+        (id) => this.state.ai[id] > 0 && this.state.positions[id] === camId
+      ).length;
+      const cap = (camId === '1A' || camId === '1B' || camId === '1C') ? 3 : 2;
+      return physCount < cap;
+    }
+
+    _moveActorTo(id, nextRoom) {
+      this.state.positions[id] = nextRoom;
+      if (this.state.movePulse[nextRoom] !== undefined) {
+        this.state.movePulse[nextRoom] = 1.6;
+      }
+    }
+
+    _tickCorridorActors(dt) {
+      const st = this.state;
+      ['leya', 'sheryl', 'arisa', 'milia'].forEach((id) => {
+        if (st.ai[id] <= 0) return;
+        if (st.positions[id].startsWith('BLIND_')) return;
+
+        const actor = this.corridorActors[id];
+        if (actor.blockedDelay > 0) { actor.blockedDelay = Math.max(0, actor.blockedDelay - dt); return; }
+
+        actor.timer -= dt;
+        if (actor.timer > 0) return;
+        actor.timer = actor.interval;
+
+        const chance = Math.min(0.95, (st.ai[id] / 20) + st.getCurrentHour() * 0.05);
+        if (Math.random() > chance) return;
+
+        if (actor.detour > 0) {
+          actor.detour--;
+          if (actor.detour === 0) {
+            const anchor = actor.route[actor.stepIdx];
+            if (this._canEnterGroundCam(anchor)) this._moveActorTo(id, anchor);
+            else actor.detour = 1;
+          }
+          return;
+        }
+
+        const curr = st.positions[id];
+        if (curr === '1B' && Math.random() < 0.2) {
+          const s = actor.route.includes('2A') ? '5' : '7';
+          if (this._canEnterGroundCam(s)) { this._moveActorTo(id, s); actor.detour = 1; return; }
+        } else if (curr === '2A' && Math.random() < 0.2 && this._canEnterGroundCam('3')) {
+          this._moveActorTo(id, '3'); actor.detour = 1; return;
+        }
+
+        const nextIdx = actor.stepIdx + 1;
+        if (nextIdx >= actor.route.length) return;
+        const nextNode = actor.route[nextIdx];
+
+        if (nextNode === 'BLIND_LEFT' || nextNode === 'BLIND_RIGHT') {
+          if (st.blindSpots.left || st.blindSpots.right || st.doorMutexCooldown > 0) {
+            actor.blockedDelay = 5.0;
+            return;
+          }
+          const side = nextNode === 'BLIND_LEFT' ? 'left' : 'right';
+          const soulId = st.getEffectiveSoul(id);
+          st.positions[id] = nextNode;
+          st.blindSpots[side] = { bodyId: id, soulId, timer: soulId === 'milia' ? 2.6 : 4.4, stepRepeatTimer: 1.65 };
+          this.sound.playFootsteps(soulId, side === 'left' ? -0.88 : 0.88);
+          return;
+        }
+
+        if (!this._canEnterGroundCam(nextNode)) return;
+        actor.stepIdx = nextIdx;
+        this._moveActorTo(id, nextNode);
+        if (nextNode === '6') {
+          this.sound.playKitchenClatter();
+          st.kitchenAlertTimer = 3.2;
+        }
+      });
+    }
+
+    _tickNoah(dt) {
+      const st = this.state;
+      if (st.ai.noah <= 0) return;
+
+      this.noahMoveTimer -= dt;
+      if (this.noahMoveTimer <= 0) {
+        this.noahMoveTimer = 5.5;
+        // 严格沿地图邻接连线移动，绝不瞬移
+        const curr = st.positions.noah;
+        const neighbors = (CAMERAS[curr]?.neighbors || []).filter((c) => c !== '6' && c !== curr);
+        if (neighbors.length > 0) {
+          this._moveActorTo('noah', neighbors[Math.floor(Math.random() * neighbors.length)]);
+        }
+      }
+
+      this.noahSprayTimer -= dt;
+      if (this.noahSprayTimer <= 0) {
+        this.noahSprayTimer = this._rand(12.5, 16.0);
+        const r = st.positions.noah;
+        if (GROUND_VISUAL_CAMS.includes(r) && st.graffiti[r] <= 0 && st.getGraffitiCount() < 3) {
+          st.graffiti[r] = 100;
+          this.sound.playSprayPaint();
+        }
+      }
+    }
+
+    _tickEmmaAndYuki(dt, paused) {
+      const st = this.state;
+      if (st.ai.emma <= 0 || paused) return;
+
+      // 月代雪独立缓慢隐匿转移（不接近艾玛，也不由玩家操纵移动）
+      this.yukiMoveTimer -= dt;
+      if (this.yukiMoveTimer <= 0) {
+        this.yukiMoveTimer = this._rand(12, 17);
+        const currY = st.positions.yuki;
+        const currE = st.positions.emma;
+        const safeNb = (CAMERAS[currY]?.neighbors || []).filter(
+          (n) => n !== '6' && n !== currE && !CAMERAS[currE]?.neighbors?.includes(n)
+        );
+        if (safeNb.length > 0 && !CAMERAS[currE]?.neighbors?.includes(currY)) {
+          this._moveActorTo('yuki', safeNb[Math.floor(Math.random() * safeNb.length)]);
+        }
+      }
+
+      const emmaRoom = st.positions.emma;
+      const yukiRoom = st.positions.yuki;
+      const isAdjacent = CAMERAS[emmaRoom]?.neighbors?.includes(yukiRoom);
+
+      if (isAdjacent) {
+        st.emmaGuard.dangerTimer += dt;
+        if (st.emmaGuard.dangerTimer >= 4.5) {
+          this._moveActorTo('emma', yukiRoom);
+          this._triggerGameOver(
+            'emma',
+            '樱羽艾玛 · 魔女化暴走！',
+            `未能及时阻止艾玛！艾玛闯入 ${CAMERAS[yukiRoom].name} (CAM ${yukiRoom}) 见到了月代雪，瞬间触发魔女化！`,
+            '雷达闪烁警报时，迅速打开雷达点击【🚫 阻止艾玛见到月代雪 (-1% 电量)】！'
+          );
+          return;
+        }
+      } else {
+        st.emmaGuard.dangerTimer = 0;
+      }
+
+      this.emmaTimer -= dt;
+      if (this.emmaTimer <= 0) {
+        this.emmaTimer = Math.max(3.8, 6.4 - st.ai.emma * 0.12);
+        if (Math.random() < Math.min(0.88, 0.35 + st.ai.emma * 0.025)) {
+          const nb = CAMERAS[emmaRoom]?.neighbors?.filter((n) => n !== '6' && n !== yukiRoom) || [];
+          const allNb = CAMERAS[emmaRoom]?.neighbors?.filter((n) => n !== '6') || [];
+          const pickPool = isAdjacent ? nb : allNb;
+          if (pickPool.length > 0) {
+            const next = pickPool[Math.floor(Math.random() * pickPool.length)];
+            this._moveActorTo('emma', next);
+            if (CAMERAS[next]?.neighbors?.includes(st.positions.yuki)) {
+              st.emmaGuard.dangerTimer = 0;
+              this.onToast(`⚠ 艾玛(艾)逼近月代雪(雪)！快点【🚫 阻止艾玛见到月代雪】！`);
+            }
+          }
+        }
+      }
+    }
+
+    _triggerVictory() {
+      const st = this.state;
+      st.status = 'VICTORY';
+      st.radarOpen = false; st.sensoryDefense = null; st.avEvent = null; st.nanoka.active = false;
+      this.sound.setEarsCovered(false); this.sound.playDawnChime();
+      st.outcome = {
+        killer: 'hiro',
+        title: '6:00 AM 通关',
+        quote: '「……魔女岛的夜晚终于过去了。这里依然是我最安心的居所。」',
+        reason: `成功化解本夜全部威胁，以 ${Math.ceil(st.power)}% 剩余电量守住牢房直到黎明。`,
+        tip: ''
+      };
+      this.onEnd('VICTORY');
+    }
+
+    _triggerGameOver(killerId, title, reason, tip) {
+      const st = this.state;
+      st.status = 'GAMEOVER';
+      st.radarOpen = false; st.sensoryDefense = null; st.avEvent = null; st.nanoka.active = false;
+      this.sound.setEarsCovered(false); this.sound.playJumpscare();
+      st.outcome = {
+        killer: killerId,
+        title,
+        quote: ASSET_CONFIG.characters[killerId]?.quote || '',
+        reason,
+        tip
+      };
+      this.onEnd('GAMEOVER');
+    }
+  }
+
+  /**
+   * ============================================================================
+   * 6. 界面渲染与交互控制器 (UIRenderer)
+   * ============================================================================
+   */
+  class UIRenderer {
+    constructor(state, sound) {
+      this.state = state;
+      this.sound = sound;
+      this.lastWipeSoundAt = 0;
+      this._cacheElements();
+      this._renderCustomSliders();
+      this._renderCameraSkeleton();
+    }
+
+    _cacheElements() {
+      this.elTitle = document.getElementById('title-screen');
+      this.elStage = document.getElementById('game-stage');
+      this.elPauseModal = document.getElementById('pause-modal');
+      this.elEndModal = document.getElementById('end-modal');
+      this.elEndBox = document.getElementById('end-modal-box');
+
+      this.elClock = document.getElementById('hud-clock');
+      this.elNight = document.getElementById('hud-night');
+      this.elPower = document.getElementById('hud-power');
+      this.elUsagePips = Array.from(document.querySelectorAll('#usage-bars .usage-pip'));
+
+      this.elSwapBtn = document.getElementById('btn-swap-doors');
+      this.elSwapTrack = document.getElementById('swap-progress-track');
+      this.elSwapFill = document.getElementById('swap-progress-fill');
+
+      this.elDoorColLeft = document.getElementById('door-col-left');
+      this.elDoorColRight = document.getElementById('door-col-right');
+      this.elDoorFrameBgLeft = document.getElementById('door-frame-bg-left');
+      this.elDoorFrameBgRight = document.getElementById('door-frame-bg-right');
+      this.elDoorVisualLeft = document.getElementById('door-visual-left');
+      this.elDoorVisualRight = document.getElementById('door-visual-right');
+      this.elDoorBannerLeft = document.getElementById('door-banner-left');
+      this.elDoorBannerRight = document.getElementById('door-banner-right');
+      this.elDoorNameLeft = document.getElementById('door-name-left');
+      this.elDoorNameRight = document.getElementById('door-name-right');
+      this.elDoorIconLeft = document.getElementById('door-icon-left');
+      this.elDoorIconRight = document.getElementById('door-icon-right');
+      this.elDoorDescLeft = document.getElementById('door-desc-left');
+      this.elDoorDescRight = document.getElementById('door-desc-right');
+      this.elLockBtnLeft = document.getElementById('btn-lock-left');
+      this.elLockBtnRight = document.getElementById('btn-lock-right');
+      this.elLockLabelLeft = document.getElementById('lock-label-left');
+      this.elLockLabelRight = document.getElementById('lock-label-right');
+      this.elSprayBtnLeft = document.getElementById('btn-spray-left');
+      this.elSprayBtnRight = document.getElementById('btn-spray-right');
+      this.elBlindLedLeft = document.getElementById('blind-led-left');
+      this.elBlindLedRight = document.getElementById('blind-led-right');
+
+      this.elBalconyZone = document.getElementById('balcony-zone');
+      this.elBalconyTag = document.getElementById('balcony-status-tag');
+      this.elHannahSilhouette = document.getElementById('hannah-silhouette');
+      this.elBalconyFlashFx = document.getElementById('balcony-flash-fx');
+      this.elBtnBalconyFlash = document.getElementById('btn-balcony-flash');
+
+      this.elMeluluPanel = document.getElementById('melulu-panel');
+      this.elMeluluTitle = document.getElementById('melulu-title');
+      this.elMeluluPct = document.getElementById('melulu-pct');
+      this.elMeluluFill = document.getElementById('melulu-bar-fill');
+      this.elBtnMelulu = document.getElementById('btn-melulu-purge');
+
+      this.elBtnSword = document.getElementById('btn-sword-slash');
+      this.elBtnEyes = document.getElementById('btn-close-eyes');
+      this.elBtnEars = document.getElementById('btn-cover-ears');
+      this.elBtnRadar = document.getElementById('btn-radar-toggle');
+      this.elRadarDrawer = document.getElementById('radar-drawer');
+      this.elRadarInfo = document.getElementById('radar-selected-info');
+      this.elEmmaPill = document.getElementById('emma-alert-pill');
+      this.elKitchenPill = document.getElementById('kitchen-alert-pill');
+      this.elMiliaPill = document.getElementById('milia-swap-pill');
+      this.elBtnBlockEmma = document.getElementById('btn-block-emma');
+      this.elRadarLegend = document.getElementById('radar-char-legend');
+
+      this.elNanokaOverlay = document.getElementById('nanoka-overlay');
+      this.elSniperReticle = document.getElementById('sniper-reticle-txt');
+      this.elSniperBullet = document.getElementById('sniper-bullet');
+      this.elSlashFx = document.getElementById('sword-slash-fx');
+
+      this.elKokoOverlay = document.getElementById('koko-overlay');
+      this.elKokoPromptTag = document.getElementById('koko-prompt-tag');
+      this.elKokoChargeFill = document.getElementById('koko-charge-fill');
+      this.elAnanOverlay = document.getElementById('anan-overlay');
+      this.elAnanChargeBox = document.getElementById('anan-charge-box');
+      this.elAnanChargeLabel = document.getElementById('anan-charge-label');
+      this.elAnanChargeFill = document.getElementById('anan-charge-fill');
+      this.elEyesMask = document.getElementById('eyes-closed-mask');
+      this.elEyesPill = document.getElementById('eyes-status-pill');
+      this.elEyesStatusText = document.getElementById('eyes-status-text');
+      this.elEyesChargeTrack = document.getElementById('eyes-charge-track');
+      this.elEyesChargeFill = document.getElementById('eyes-charge-fill');
+      this.elEarsMask = document.getElementById('ears-covered-mask');
+      this.elEarsPill = document.getElementById('ears-status-pill');
+      this.elEarsStatusText = document.getElementById('ears-status-text');
+      this.elEarsChargeTrack = document.getElementById('ears-charge-track');
+      this.elEarsChargeFill = document.getElementById('ears-charge-fill');
+      this.elOutageOverlay = document.getElementById('outage-overlay');
+      this.elToast = document.getElementById('toast-banner');
+
+      this.camNodes = new Map();
+      document.querySelectorAll('.cam-node').forEach((el) => this.camNodes.set(el.dataset.cam, el));
+    }
+
+    _renderCustomSliders() {
+      const panel = document.getElementById('custom-ai-panel');
+      panel.innerHTML = '';
+      AI_KEYS.forEach((k) => {
+        const ch = ASSET_CONFIG.characters[k];
+        const row = document.createElement('div');
+        row.className = 'custom-row';
+        row.innerHTML = `
+          <span style="color:${ch.color};font-weight:700;">[${ch.short}] ${ch.name}</span>
+          <input type="range" min="0" max="20" value="${NIGHT_PRESETS.NIGHT_1.ai[k]}" data-ai="${k}" />
+          <strong id="val-ai-${k}">${NIGHT_PRESETS.NIGHT_1.ai[k]}</strong>
+        `;
+        panel.appendChild(row);
+      });
+    }
+
+    renderTitleBriefing(mode, aiMap) {
+      document.getElementById('briefing-night-label').textContent =
+        `${NIGHT_PRESETS[mode]?.label || 'CUSTOM NIGHT'} 威胁图鉴`;
+      const container = document.getElementById('title-threat-list');
+      container.innerHTML = '';
+      AI_KEYS.forEach((id) => {
+        if ((aiMap[id] || 0) <= 0) return;
+        this._appendThreatItem(container, id);
+        if (id === 'emma') this._appendThreatItem(container, 'yuki');
+      });
+    }
+
+    _appendThreatItem(container, id) {
+      const ch = ASSET_CONFIG.characters[id];
+      const item = document.createElement('div');
+      item.className = 'threat-item';
+      item.style.setProperty('--dot-color', ch.color);
+      item.innerHTML = `
+        <div class="threat-pill-badge">${ch.short} · ${ch.roleTag}</div>
+        <div class="threat-meta">
+          <strong style="color:${ch.color}">${ch.name}</strong>
+          <span>${ch.brief}</span>
+        </div>
+      `;
+      container.appendChild(item);
+    }
+
+    _renderCameraSkeleton() {
+      this.camNodes.forEach((el, id) => {
+        const cam = CAMERAS[id];
+        el.innerHTML = `
+          <div class="cam-node-head">
+            <span class="cam-id">CAM ${cam.id}</span>
+            <span class="cam-name">${cam.name}</span>
+          </div>
+          <div class="cam-body"></div>
+          <div class="graffiti-layer hidden" data-graffiti="${cam.id}">
+            <span class="graffiti-label">涂鸦遮蔽 · 擦拭/点5次</span>
+            <div class="graffiti-bar"><div class="graffiti-bar-fill"></div></div>
+          </div>
+        `;
+      });
+    }
+
+    _getAlwaysFrameSvg(doorType, side) {
+      const flip = side === 'right' ? 'transform="scale(-1,1) translate(-220,0)"' : '';
+      if (doorType === 'SPIKED_WINDOW') {
+        return `<svg class="door-svg" viewBox="0 0 220 420" preserveAspectRatio="none"><g ${flip}>
+          <rect x="6" y="6" width="208" height="408" fill="none" stroke="rgba(247,127,0,0.55)" stroke-width="4" stroke-dasharray="10 6"/>
+          <g fill="#f77f00">
+            <polygon points="8,150 38,140 38,160" /><polygon points="8,210 38,200 38,220" /><polygon points="8,270 38,260 38,280" /><polygon points="8,330 38,320 38,340" />
+            <polygon points="212,150 182,140 182,160" /><polygon points="212,210 182,200 182,220" /><polygon points="212,270 182,260 182,280" /><polygon points="212,330 182,320 182,340" />
+          </g>
+          <text x="110" y="395" fill="rgba(255,216,168,0.65)" font-size="12" font-family="sans-serif" text-anchor="middle">【尖刺门框 · 专防雪莉】</text>
+        </g></svg>`;
+      }
+      return `<svg class="door-svg" viewBox="0 0 220 420" preserveAspectRatio="none">
+        <rect x="6" y="6" width="208" height="408" fill="none" stroke="rgba(230,57,70,0.6)" stroke-width="5"/>
+        <line x1="20" y1="20" x2="200" y2="400" stroke="rgba(230,57,70,0.2)" stroke-width="3"/>
+        <line x1="200" y1="20" x2="20" y2="400" stroke="rgba(230,57,70,0.2)" stroke-width="3"/>
+        <text x="110" y="395" fill="rgba(255,214,218,0.68)" font-size="12" font-family="sans-serif" text-anchor="middle">【防爆厚门框 · 专防蕾雅】</text>
+      </svg>`;
+    }
+
+    _getDoorSvgMarkup(doorType, side) {
+      const flip = side === 'right' ? 'transform="scale(-1,1) translate(-220,0)"' : '';
+      if (doorType === 'SPIKED_WINDOW') {
+        return `<svg class="door-svg" viewBox="0 0 220 420" preserveAspectRatio="none"><g ${flip}>
+          <rect x="4" y="4" width="212" height="412" fill="#17120c" stroke="#f77f00" stroke-width="3"/>
+          <rect x="34" y="34" width="152" height="86" fill="#030507" stroke="#f77f00" stroke-width="2"/>
+          <line x1="72" y1="34" x2="72" y2="120" stroke="rgba(247,127,0,0.55)" stroke-width="2"/>
+          <line x1="110" y1="34" x2="110" y2="120" stroke="rgba(247,127,0,0.55)" stroke-width="2"/>
+          <line x1="148" y1="34" x2="148" y2="120" stroke="rgba(247,127,0,0.55)" stroke-width="2"/>
+          <rect x="24" y="142" width="172" height="252" fill="#21170e" stroke="rgba(247,127,0,0.45)" stroke-width="1.5"/>
+          <g fill="#f77f00" stroke="#ffd166" stroke-width="1">
+            <polygon points="16,162 48,152 48,172" /><polygon points="16,212 48,202 48,222" /><polygon points="16,262 48,252 48,272" /><polygon points="16,312 48,302 48,322" />
+            <polygon points="204,162 172,152 172,172" /><polygon points="204,212 172,202 172,222" /><polygon points="204,262 172,252 172,272" /><polygon points="204,312 172,302 172,322" />
+          </g>
+          <text x="110" y="378" fill="#ffd8a8" font-size="12" font-weight="bold" font-family="sans-serif" text-anchor="middle">带刺小窗门</text>
+        </g></svg>`;
+      }
+      return `<svg class="door-svg" viewBox="0 0 220 420" preserveAspectRatio="none">
+        <rect x="4" y="4" width="212" height="412" fill="#1a1216" stroke="#e63946" stroke-width="3"/>
+        <rect x="20" y="20" width="180" height="380" fill="#140d11" stroke="rgba(230,57,70,0.55)" stroke-width="2"/>
+        <line x1="32" y1="150" x2="188" y2="270" stroke="rgba(230,57,70,0.35)" stroke-width="3"/>
+        <line x1="188" y1="150" x2="32" y2="270" stroke="rgba(230,57,70,0.35)" stroke-width="3"/>
+        <text x="110" y="216" fill="#ffd6da" font-size="13" font-weight="bold" font-family="sans-serif" text-anchor="middle">全封闭厚门</text>
+      </svg>`;
+    }
+
+    _buildCharPill(charId, extraText = '', extraClass = '') {
+      const ch = ASSET_CONFIG.characters[charId];
+      const wrap = document.createElement('span');
+      wrap.style.display = 'inline-flex';
+      wrap.style.alignItems = 'center';
+      const pill = document.createElement('div');
+      pill.className = `char-pill ${extraClass}`;
+      pill.style.background = ch.color;
+      pill.title = ch.name;
+      pill.textContent = ch.short;
+      wrap.appendChild(pill);
+      if (extraText) {
+        const tag = document.createElement('span');
+        tag.className = 'char-pill-tag';
+        tag.textContent = extraText;
+        wrap.appendChild(tag);
+      }
+      return wrap;
+    }
+
+    showToast(msg) {
+      this.elToast.textContent = msg;
+      this.elToast.classList.add('show');
+      clearTimeout(this._toastTimer);
+      this._toastTimer = setTimeout(() => this.elToast.classList.remove('show'), 2600);
+    }
+
+    getSavedProgress() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+        return {
+          unlocked: parsed.unlocked || 1,
+          clears: parsed.clears || {},
+          unlockAll: Boolean(parsed.unlockAll)
+        };
+      } catch {
+        return { unlocked: 1, clears: {}, unlockAll: false };
+      }
+    }
+
+    saveProgress(prog) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(prog)); } catch {}
+    }
+
+    syncNightTabs(selectedMode) {
+      const prog = this.getSavedProgress();
+      const nightOrder = ['NIGHT_1', 'NIGHT_2', 'NIGHT_3', 'NIGHT_4', 'NIGHT_5', 'NIGHT_6'];
+      document.getElementById('btn-unlock-all').textContent = prog.unlockAll ? '🔓 已开放全关卡' : '🔓 一键解锁全部夜晚';
+      document.querySelectorAll('.night-tab').forEach((tab) => {
+        const m = tab.dataset.mode;
+        tab.classList.toggle('active', m === selectedMode);
+        const star = document.getElementById(`star-${m}`);
+        if (star) star.classList.toggle('hidden', !prog.clears[m]);
+        const idx = nightOrder.indexOf(m);
+        const locked = !prog.unlockAll && idx > 0 && idx + 1 > (prog.unlocked || 1);
+        tab.classList.toggle('locked-night', locked);
+      });
+    }
+
+    markModeCleared(mode) {
+      const prog = this.getSavedProgress();
+      prog.clears[mode] = true;
+      const nightOrder = ['NIGHT_1', 'NIGHT_2', 'NIGHT_3', 'NIGHT_4', 'NIGHT_5', 'NIGHT_6'];
+      const idx = nightOrder.indexOf(mode);
+      if (idx >= 0) prog.unlocked = Math.max(prog.unlocked || 1, Math.min(6, idx + 2));
+      this.saveProgress(prog);
+    }
+
+    render() {
+      const st = this.state;
+      const onTitle = st.status === 'TITLE';
+      this.elTitle.classList.toggle('hidden', !onTitle);
+      this.elStage.classList.toggle('hidden', onTitle);
+      this.elPauseModal.classList.toggle('hidden', st.status !== 'PAUSED');
+      if (st.status !== 'VICTORY' && st.status !== 'GAMEOVER') this.elEndModal.classList.add('hidden');
+      if (onTitle) return;
+
+      this.elClock.textContent = st.getClockLabel();
+      this.elNight.textContent = NIGHT_PRESETS[st.mode]?.label || 'CUSTOM NIGHT';
+      this.elPower.textContent = `${Math.max(0, Math.ceil(st.power))}%`;
+      this.elUsagePips.forEach((p, i) => p.classList.toggle('on', i < st.usageLevel));
+
+      const handsBusy = st.sensoryDefense !== null;
+      const disabledAll = st.outage.active || st.status !== 'PLAYING';
+      const swapping = st.swapCooldown > 0;
+      const hijacked = st.melulu.hijackedTimer > 0;
+
+      this.elSwapBtn.disabled = disabledAll || handsBusy || swapping || hijacked;
+      this.elSwapTrack.classList.toggle('active', swapping);
+      this.elSwapFill.style.width = swapping ? `${((1 - st.swapCooldown) * 100).toFixed(0)}%` : '0%';
+
+      this.elLockBtnLeft.disabled = disabledAll || handsBusy || swapping || hijacked;
+      this.elLockBtnRight.disabled = disabledAll || handsBusy || swapping || hijacked;
+      this.elSprayBtnLeft.classList.toggle('hidden', st.ai.arisa <= 0);
+      this.elSprayBtnRight.classList.toggle('hidden', st.ai.arisa <= 0);
+      this.elSprayBtnLeft.disabled = disabledAll || handsBusy || st.sprayCooldown.left > 0;
+      this.elSprayBtnRight.disabled = disabledAll || handsBusy || st.sprayCooldown.right > 0;
+
+      this._renderDoorSide('left', st.leftDoorType, st.leftLocked, st.blindSpots.left, swapping, st.sprayFxTimer.left > 0);
+      this._renderDoorSide('right', st.rightDoorType, st.rightLocked, st.blindSpots.right, swapping, st.sprayFxTimer.right > 0);
+
+      // Balcony (Hannah)
+      this.elBalconyZone.classList.toggle('hidden', st.ai.hannah <= 0);
+      this.elHannahSilhouette.classList.toggle('active', st.hannah.stage === 2);
+      this.elBalconyFlashFx.classList.toggle('flashing', st.hannah.flashFxTimer > 0);
+      this.elBtnBalconyFlash.disabled = disabledAll || handsBusy || st.hannah.flashCooldown > 0;
+      this.elBalconyTag.textContent = st.hannah.stage === 2 ? '⚠ 汉娜现身！快按 [F] 强光击退' : (st.hannah.stage === 1 ? '高空俯冲逼近中…' : '空中平静');
+
+      // Melulu panel
+      this.elMeluluPanel.classList.toggle('hidden', st.ai.meruru <= 0);
+      this.elMeluluPanel.classList.toggle('hijacked', hijacked);
+      this.elMeluluPct.textContent = hijacked ? `夺权中 ${st.melulu.hijackedTimer.toFixed(1)}s` : `${Math.floor(st.melulu.progress)}%`;
+      this.elMeluluFill.style.width = hijacked ? '100%' : `${Math.min(100, st.melulu.progress)}%`;
+      this.elBtnMelulu.disabled = disabledAll || hijacked;
+      this.elBtnMelulu.classList.toggle('purging', st.sensoryDefense === 'MELULU_PURGE');
+
+      // Nanoka & Sword
+      this.elBtnSword.classList.toggle('hidden', st.ai.nanoka <= 0);
+      this.elBtnSword.disabled = disabledAll || st.nanoka.swordCooldown > 0;
+      this.elBtnSword.classList.toggle('alert-ready', st.nanoka.active && st.nanoka.phase === 'FIRING');
+      this.elNanokaOverlay.classList.toggle('active', st.nanoka.active);
+      this.elSniperReticle.textContent = st.nanoka.phase === 'FIRING'
+        ? '🔫 子弹来袭！立刻按 [R] 礼仪剑斩弹！'
+        : '⚠ 狙击锁定中！准备按 [R] 拔剑';
+      this.elSniperBullet.classList.toggle('flying', st.nanoka.active && st.nanoka.phase === 'FIRING');
+      this.elSlashFx.classList.toggle('active', st.nanoka.slashFxTimer > 0);
+
+      // Sensory buttons & overlays
+      this.elBtnEyes.disabled = disabledAll;
+      this.elBtnEars.disabled = disabledAll;
+      this.elBtnEyes.classList.toggle('active-eyes', st.sensoryDefense === 'EYES_CLOSED');
+      this.elBtnEars.classList.toggle('active-ears', st.sensoryDefense === 'EARS_COVERED');
+
+      const kokoActive = st.avEvent?.charId === 'koko';
+      const ananActive = st.avEvent?.charId === 'anan';
+      const ananOrMago = ananActive || st.avEvent?.charId === 'mago';
+      const isMago = st.avEvent?.charId === 'mago';
+      const avChargePct = Math.round(st.avEvent?.charge || 0);
+
+      const eyesActive = st.sensoryDefense === 'EYES_CLOSED';
+      const eyesCleared = st.defenseClearedBanner === 'EYES_CLOSED';
+      this.elEyesMask.classList.toggle('active', eyesActive);
+      this.elEyesMask.classList.toggle('cleared', eyesActive && eyesCleared);
+      this.elEyesPill.classList.toggle('cleared', eyesActive && eyesCleared);
+      if (eyesActive && eyesCleared) {
+        this.elEyesStatusText.textContent = '✓ 已化解可可干扰，可立即松开 [Q]（透视开启中）';
+        this.elEyesChargeTrack.classList.remove('hidden');
+        this.elEyesChargeFill.style.width = '100%';
+        this.elEyesChargeFill.classList.add('cleared');
+      } else if (eyesActive && kokoActive) {
+        this.elEyesStatusText.textContent = `闭眼蓄力化解中 · 按住 [Q] 不放 (${avChargePct}%)`;
+        this.elEyesChargeTrack.classList.remove('hidden');
+        this.elEyesChargeFill.style.width = `${avChargePct}%`;
+        this.elEyesChargeFill.classList.remove('cleared');
+      } else {
+        this.elEyesStatusText.textContent = '已闭上眼睛 // 闭眼转身屏蔽中（松开 Q 恢复）';
+        this.elEyesChargeTrack.classList.add('hidden');
+        this.elEyesChargeFill.classList.remove('cleared');
+      }
+
+      const earsActive = st.sensoryDefense === 'EARS_COVERED';
+      const earsCleared = st.defenseClearedBanner === 'EARS_COVERED';
+      this.elEarsMask.classList.toggle('active', earsActive);
+      this.elEarsMask.classList.toggle('cleared', earsActive && earsCleared);
+      this.elEarsPill.classList.toggle('cleared', earsActive && earsCleared);
+      if (earsActive && earsCleared) {
+        this.elEarsStatusText.textContent = '✓ 已化解安安干扰，可立即松开 [E]';
+        this.elEarsChargeTrack.classList.remove('hidden');
+        this.elEarsChargeFill.style.width = '100%';
+        this.elEarsChargeFill.classList.add('cleared');
+      } else if (earsActive && ananActive) {
+        this.elEarsStatusText.textContent = `捂耳蓄力化解中 · 按住 [E] 不放 (${avChargePct}%)`;
+        this.elEarsChargeTrack.classList.remove('hidden');
+        this.elEarsChargeFill.style.width = `${avChargePct}%`;
+        this.elEarsChargeFill.classList.remove('cleared');
+      } else {
+        this.elEarsStatusText.textContent = '已捂住耳朵 // 隔音衰减 90%（松开 E 恢复）';
+        this.elEarsChargeTrack.classList.add('hidden');
+        this.elEarsChargeFill.classList.remove('cleared');
+      }
+
+      this.elStage.classList.toggle('koko-distort', Boolean(kokoActive && st.sensoryDefense !== 'EYES_CLOSED'));
+      this.elKokoOverlay.classList.toggle('active', Boolean(kokoActive));
+      if (kokoActive) {
+        this.elKokoChargeFill.style.width = `${avChargePct}%`;
+        this.elKokoPromptTag.textContent = avChargePct > 0
+          ? `快闭上眼睛！蓄力进度 ${avChargePct}% — 按住 [Q] 至 100%`
+          : '快闭上眼睛！按住 [Q] 蓄满 0.9s 化解';
+      }
+
+      this.elAnanOverlay.classList.toggle('active', Boolean(ananOrMago));
+      this.elAnanOverlay.classList.toggle('mago-decoy', Boolean(isMago));
+      document.getElementById('anan-txt-top').textContent = isMago ? '【吾辈(伪)命令：骗你的♪】' : '【吾辈命令：听着】';
+      document.getElementById('anan-txt-left').textContent = isMago ? '「才怪哦~」' : '「吾辈」';
+      document.getElementById('anan-txt-right').textContent = isMago ? '跑调风铃— [勿按 E]' : '快捂住耳朵！[按住 E]';
+      this.elAnanChargeBox.classList.toggle('hidden', !ananActive);
+      if (ananActive) {
+        this.elAnanChargeFill.style.width = `${avChargePct}%`;
+        this.elAnanChargeLabel.textContent = avChargePct > 0
+          ? `捂耳蓄力 ${avChargePct}% — 按住 [E] 满即破`
+          : '快捂住耳朵！按住 [E] 蓄满 0.9s 化解';
+      }
+
+      this.elOutageOverlay.classList.toggle('hidden', !st.outage.active);
+      this.elBtnRadar.disabled = disabledAll || handsBusy;
+      this.elBtnRadar.classList.toggle('open', st.radarOpen);
+      this.elBtnRadar.textContent = st.radarOpen ? '▼ 收起战术雷达地图 [Space]' : '▲ 打开战术雷达地图 [Space]';
+      this.elRadarDrawer.classList.toggle('open', st.radarOpen);
+
+      if (st.radarOpen) this._renderRadarMap();
+    }
+
+    _renderDoorSide(side, doorType, locked, blindSpot, swapping, spraying) {
+      const col = side === 'left' ? this.elDoorColLeft : this.elDoorColRight;
+      const frameBg = side === 'left' ? this.elDoorFrameBgLeft : this.elDoorFrameBgRight;
+      const visual = side === 'left' ? this.elDoorVisualLeft : this.elDoorVisualRight;
+      const banner = side === 'left' ? this.elDoorBannerLeft : this.elDoorBannerRight;
+      const nameEl = side === 'left' ? this.elDoorNameLeft : this.elDoorNameRight;
+      const iconEl = side === 'left' ? this.elDoorIconLeft : this.elDoorIconRight;
+      const descEl = side === 'left' ? this.elDoorDescLeft : this.elDoorDescRight;
+      const btnEl = side === 'left' ? this.elLockBtnLeft : this.elLockBtnRight;
+      const lblEl = side === 'left' ? this.elLockLabelLeft : this.elLockLabelRight;
+      const ledEl = side === 'left' ? this.elBlindLedLeft : this.elBlindLedRight;
+
+      const meta = DOOR_TYPES[doorType];
+      col.classList.toggle('type-spiked', doorType === 'SPIKED_WINDOW');
+      col.classList.toggle('type-solid', doorType === 'SOLID_HEAVY');
+      banner.className = `door-identity-banner ${meta.cls}`;
+      nameEl.textContent = meta.name;
+      iconEl.textContent = meta.icon;
+      descEl.textContent = meta.desc;
+      descEl.style.color = doorType === 'SPIKED_WINDOW' ? '#ffd8a8' : '#ffd6da';
+
+      const key = `${doorType}-${side}`;
+      if (visual.dataset.renderedKey !== key) {
+        frameBg.innerHTML = this._getAlwaysFrameSvg(doorType, side);
+        visual.innerHTML = this._getDoorSvgMarkup(doorType, side);
+        visual.dataset.renderedKey = key;
+      }
+
+      col.classList.toggle('locked', locked);
+      col.classList.toggle('swapping', swapping);
+      btnEl.classList.toggle('locked', locked);
+      lblEl.textContent = locked ? '已落锁' : '开启';
+
+      ledEl.classList.toggle('alert', Boolean(blindSpot));
+
+      const isMiliaBody = blindSpot?.bodyId === 'milia';
+      const showSoul = blindSpot?.soulId;
+      document.getElementById(`cue-milia-${side}`).classList.toggle('active', Boolean(isMiliaBody));
+      document.getElementById(`cue-spear-${side}`).classList.toggle('active', showSoul === 'leya');
+      document.getElementById(`cue-shadow-${side}`).classList.toggle('active', showSoul === 'sheryl');
+      document.getElementById(`cue-fire-${side}`).classList.toggle('active', showSoul === 'arisa');
+      document.getElementById(`spray-fx-${side}`).classList.toggle('active', spraying);
+    }
+
+    _renderRadarMap() {
+      const st = this.state;
+      const emmaAdjacent = st.ai.emma > 0 && CAMERAS[st.positions.emma]?.neighbors?.includes(st.positions.yuki);
+      this.elMiliaPill.classList.toggle('hidden', !st.miliaSwap.active);
+      this.elBtnBlockEmma.classList.toggle('hidden', st.ai.emma <= 0);
+      this.elBtnBlockEmma.classList.toggle('urgent', Boolean(emmaAdjacent));
+      this.elBtnBlockEmma.disabled = st.emmaGuard.blockCooldown > 0 || st.outage.active;
+
+      // 雷达顶部单字图例（包含安全区希罗与本夜激活的雷达角色）
+      const radarChars = ['hiro', 'leya', 'sheryl', 'noah', 'arisa', 'milia', 'hannah', 'emma'];
+      this.elRadarLegend.innerHTML = '';
+      radarChars.forEach((id) => {
+        if (id !== 'hiro' && (st.ai[id] || 0) <= 0) return;
+        const ch = ASSET_CONFIG.characters[id];
+        const chip = document.createElement('span');
+        chip.className = 'legend-chip';
+        const txtColor = id === 'hiro' ? 'color:#041214;' : '';
+        chip.innerHTML = `<b style="background:${ch.color};${txtColor}">${ch.short}</b>${ch.name}`;
+        this.elRadarLegend.appendChild(chip);
+        if (id === 'emma') {
+          const yk = ASSET_CONFIG.characters.yuki;
+          const yChip = document.createElement('span');
+          yChip.className = 'legend-chip';
+          yChip.innerHTML = `<b style="background:${yk.color}">${yk.short}</b>${yk.name}`;
+          this.elRadarLegend.appendChild(yChip);
+        }
+      });
+
+      this.elEmmaPill.classList.toggle('hidden', !emmaAdjacent);
+      if (emmaAdjacent) {
+        this.elEmmaPill.textContent = `⚠ 艾(艾玛)逼近雪(月代雪) @ CAM ${st.positions.yuki}！剩 ${(4.5 - st.emmaGuard.dangerTimer).toFixed(1)}s`;
+      }
+
+      this.camNodes.forEach((el, id) => {
+        const cam = CAMERAS[id];
+        const isSelected = st.selectedCam === id;
+        const gVal = st.graffiti[id] || 0;
+        const isYukiHere = st.ai.emma > 0 && st.positions.yuki === id;
+        const isEmmaHere = st.ai.emma > 0 && st.positions.emma === id;
+
+        const occ = st.getRoomOccupants(id);
+        const hasDecoy = st.magoDecoyRoom === id && st.magoDecoyTimer > 0;
+        const signalCount = occ.length + (hasDecoy ? 1 : 0);
+
+        el.classList.toggle('selected', isSelected);
+        el.classList.toggle('yuki-ping', isYukiHere);
+        el.classList.toggle('emma-here', Boolean(isEmmaHere && emmaAdjacent));
+        el.classList.toggle('emma-danger', Boolean(isYukiHere && emmaAdjacent));
+        el.classList.toggle('move-pulse', (st.movePulse[id] || 0) > 0);
+
+        const body = el.querySelector('.cam-body');
+        const gLayer = el.querySelector('.graffiti-layer');
+
+        if (gVal > 0) {
+          gLayer.classList.remove('hidden');
+          gLayer.querySelector('.graffiti-bar-fill').style.width = `${Math.max(0, gVal)}%`;
+        } else {
+          gLayer.classList.add('hidden');
+        }
+
+        body.innerHTML = '';
+        if (!isSelected) {
+          if (signalCount > 0 && !cam.audioOnly) {
+            const blips = document.createElement('div');
+            blips.className = 'fog-blips';
+            for (let b = 0; b < Math.min(4, signalCount); b++) {
+              const dot = document.createElement('span');
+              dot.className = 'fog-blip-dot';
+              blips.appendChild(dot);
+            }
+            const lbl = document.createElement('span');
+            lbl.textContent = isYukiHere ? (signalCount > 1 ? `雪+${signalCount - 1}` : '雪?') : `信号×${signalCount}`;
+            blips.appendChild(lbl);
+            body.appendChild(blips);
+          } else {
+            const hint = document.createElement('span');
+            hint.className = 'fog-hint';
+            hint.textContent = cam.audioOnly ? 'AUDIO ONLY' : 'FOG CLEAR';
+            body.appendChild(hint);
+          }
+        } else if (cam.audioOnly) {
+          const tag = document.createElement('span');
+          tag.className = 'audio-only-tag';
+          tag.textContent = 'AUDIO ONLY\n厨房拾音器';
+          body.appendChild(tag);
+        } else if (gVal <= 0) {
+          if (signalCount === 0) {
+            const clearTag = document.createElement('span');
+            clearTag.className = 'room-clear-tag';
+            clearTag.textContent = 'CLEAR // 无目标';
+            body.appendChild(clearTag);
+          } else {
+            occ.forEach((charId) => {
+              const isSwapped = st.miliaSwap.active && (charId === 'milia' || charId === st.miliaSwap.partnerId);
+              let extra = isSwapped ? '⇄' : '';
+              if (charId === 'hannah') extra = st.hannah.stage === 1 ? '俯冲' : '远空';
+              body.appendChild(this._buildCharPill(charId, extra, isSwapped ? 'swapped-glow' : ''));
+            });
+            if (hasDecoy) {
+              body.appendChild(this._buildCharPill('mago', '?', 'mago-decoy-pill'));
+            }
+          }
+        }
+      });
+
+      const blindLeftEl = document.getElementById('radar-blind-left');
+      const blindRightEl = document.getElementById('radar-blind-right');
+      blindLeftEl.classList.toggle('alert', Boolean(st.blindSpots.left));
+      blindLeftEl.textContent = st.blindSpots.left ? '⚠ 左门盲区有动静！快关雷达' : '左门盲区 (无视野)';
+      blindRightEl.classList.toggle('alert', Boolean(st.blindSpots.right));
+      blindRightEl.textContent = st.blindSpots.right ? '⚠ 右门盲区有动静！快关雷达' : '右门盲区 (无视野)';
+
+      this.elRadarInfo.textContent = st.selectedCam
+        ? `当前选中：CAM ${st.selectedCam} ${CAMERAS[st.selectedCam].name}`
+        : '当前视野：未选中任何房间节点（全图处于战争迷雾中）';
+      this.elKitchenPill.style.opacity = st.kitchenAlertTimer > 0 ? '1' : '0';
+    }
+
+    renderOutcomeModal(result) {
+      const st = this.state; const out = st.outcome;
+      this.elEndModal.classList.remove('hidden');
+      const vicHeader = document.getElementById('end-victory-header');
+      const goHeader = document.getElementById('end-gameover-header');
+      const reasonBox = document.getElementById('end-reason-box');
+
+      this.elEndBox.classList.remove('danger', 'victory', 'jumpscare-burst');
+      void this.elEndBox.offsetWidth;
+
+      if (result === 'VICTORY') {
+        this.elEndBox.classList.add('victory');
+        vicHeader.classList.remove('hidden'); goHeader.classList.add('hidden');
+        reasonBox.classList.add('victory-box');
+        reasonBox.innerHTML = `<strong>值守报告：</strong>${out.reason}`;
+      } else {
+        this.elEndBox.classList.add('danger', 'jumpscare-burst');
+        vicHeader.classList.add('hidden'); goHeader.classList.remove('hidden');
+        reasonBox.classList.remove('victory-box');
+        const killer = ASSET_CONFIG.characters[out.killer];
+        document.getElementById('end-killer-title').textContent = out.title;
+        const slot = document.getElementById('end-portrait-slot');
+        slot.style.color = killer.color;
+        slot.innerHTML = `<div style="font-size:32px;font-weight:900;color:${killer.color}">${killer.short}</div>`;
+        reasonBox.innerHTML = `<div><strong>抓包原因：</strong>${out.reason}</div><div style="margin-top:6px;color:#ffd166;"><strong>应对提示：</strong>${out.tip}</div>`;
+      }
+
+      document.getElementById('end-quote').textContent = out.quote;
+      document.getElementById('stat-power').textContent = `${Math.max(0, Math.ceil(st.power))}%`;
+      const secs = Math.floor(st.elapsedTime);
+      document.getElementById('stat-time').textContent = `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')} (${st.getClockLabel()})`;
+      document.getElementById('stat-actions').textContent = `${st.stats.swaps} / ${st.stats.sprays} / ${st.stats.flashes}`;
+      document.getElementById('stat-counters').textContent = `${st.stats.graffitiCleaned} / ${st.stats.slashes} / ${st.stats.avSurvived}`;
+    }
+
+    scrubGraffiti(camId, amount) {
+      const st = this.state;
+      if (!st.graffiti[camId] || st.graffiti[camId] <= 0) return;
+      st.graffiti[camId] = Math.max(0, st.graffiti[camId] - amount);
+      const now = performance.now();
+      if (now - this.lastWipeSoundAt > 95) { this.sound.playWipeScrub(); this.lastWipeSoundAt = now; }
+      if (st.graffiti[camId] === 0) {
+        st.stats.graffitiCleaned++;
+        this.sound.playRadarToggle(true);
+        this.showToast(`CAM ${camId} 涂鸦已清理！`);
+      }
+      this.render();
+    }
+  }
+
+  /**
+   * ============================================================================
+   * 7. 主控制逻辑与输入绑定
+   * ============================================================================
+   */
+  const state = new GameState();
+  const sound = new SoundEngine();
+  const ui = new UIRenderer(state, sound);
+  const director = new AIDirector(
+    state,
+    sound,
+    () => ui.render(),
+    (res) => { if (res === 'VICTORY') ui.markModeCleared(state.mode); ui.render(); ui.renderOutcomeModal(res); },
+    (msg) => ui.showToast(msg)
+  );
+
+  let selectedMode = 'NIGHT_1';
+  let selectedNightSeconds = DEFAULT_NIGHT_SECONDS;
+  let customAi = { ...NIGHT_PRESETS.NIGHT_1.ai };
+  let keyQDown = false, keyEDown = false, keyCDown = false;
+  let ptrEyes = false, ptrEars = false, ptrMelulu = false;
+  let isWipingPointer = false, lastPointerPos = null;
+  let lastFrameTs = performance.now();
+
+  function getActiveAiConfig() {
+    return selectedMode === 'CUSTOM' ? { ...customAi } : { ...(NIGHT_PRESETS[selectedMode]?.ai || NIGHT_PRESETS.NIGHT_1.ai) };
+  }
+
+  function startSession() {
+    sound.init();
+    keyQDown = keyEDown = keyCDown = ptrEyes = ptrEars = ptrMelulu = isWipingPointer = false;
+    state.reset(selectedMode, getActiveAiConfig(), selectedNightSeconds);
+    state.status = 'PLAYING';
+    director.startNight();
+    ui.render();
+  }
+
+  function toggleDoorLock(side) {
+    if (state.status !== 'PLAYING' || state.outage.active) return;
+    if (state.sensoryDefense !== null || state.swapCooldown > 0 || state.melulu.hijackedTimer > 0) return;
+    if (side === 'left') { state.leftLocked = !state.leftLocked; sound.playDoorLock(state.leftLocked, -0.82); }
+    else { state.rightLocked = !state.rightLocked; sound.playDoorLock(state.rightLocked, 0.82); }
+    ui.render();
+  }
+
+  function triggerWaterSpray(side) {
+    if (state.status !== 'PLAYING' || state.outage.active || state.ai.arisa <= 0) return;
+    if (state.sensoryDefense !== null || state.sprayCooldown[side] > 0) return;
+
+    isWipingPointer = false;
+    if (state.radarOpen) { state.radarOpen = false; sound.playRadarToggle(false); }
+
+    state.power = Math.max(0, state.power - 1.5);
+    state.stats.sprays++;
+    state.sprayCooldown[side] = 1.5;
+    state.sprayFxTimer[side] = 0.6;
+    sound.playWaterSpray(side === 'left' ? -0.82 : 0.82);
+
+    if (state.power <= 0) { director._enterPowerOutage(); return; }
+
+    const bs = state.blindSpots[side];
+    if (bs && bs.soulId === 'arisa') {
+      state.blindSpots[side] = null;
+      state.doorMutexCooldown = 5.0;
+      director._resetActorToSpawn(bs.bodyId);
+      ui.showToast(`💦 高压水雾扑灭火焰，击退了${ASSET_CONFIG.characters[bs.bodyId].name}！`);
+    }
+    ui.render();
+  }
+
+  function triggerBalconyFlash() {
+    if (state.status !== 'PLAYING' || state.outage.active || state.ai.hannah <= 0) return;
+    if (state.sensoryDefense !== null || state.hannah.flashCooldown > 0) return;
+
+    isWipingPointer = false;
+    if (state.radarOpen) { state.radarOpen = false; sound.playRadarToggle(false); }
+
+    state.power = Math.max(0, state.power - 1.5);
+    state.stats.flashes++;
+    state.hannah.flashCooldown = 1.5;
+    state.hannah.flashFxTimer = 0.25;
+    sound.playBalconyFlash();
+
+    if (state.power <= 0) { director._enterPowerOutage(); return; }
+
+    if (state.hannah.stage === 2) {
+      state.hannah.stage = 0;
+      state.hannah.balconyTimer = 0;
+      state.positions.hannah = '8';
+      ui.showToast('☀ 强光击退了阳台上的远野汉娜！');
+    }
+    ui.render();
+  }
+
+  function triggerSwordSlash() {
+    if (state.status !== 'PLAYING' || state.outage.active || state.ai.nanoka <= 0) return;
+    if (state.nanoka.swordCooldown > 0) return;
+
+    // 剑击优先级：自动放雷达与取消持续按键动作以便立刻挥剑
+    isWipingPointer = false;
+    if (state.radarOpen) { state.radarOpen = false; sound.playRadarToggle(false); }
+    state.nanoka.slashFxTimer = 0.35;
+
+    if (state.nanoka.active && (state.nanoka.phase === 'FIRING' || (state.nanoka.phase === 'AIMING' && state.nanoka.timer <= 0.15))) {
+      state.nanoka.active = false;
+      state.nanoka.phase = 'IDLE';
+      state.stats.slashes++;
+      director.nanokaCooldown = director._rand(13, 19);
+      sound.playSwordSlash(true);
+      ui.showToast('⚔ 礼仪剑完美斩断奈叶香的狙击子弹！');
+    } else {
+      state.nanoka.swordCooldown = 0.9;
+      sound.playSwordSlash(false);
+    }
+    ui.render();
+  }
+
+  function triggerBlockEmma() {
+    if (state.status !== 'PLAYING' || state.outage.active || state.ai.emma <= 0) return;
+    if (state.emmaGuard.blockCooldown > 0) return;
+
+    state.power = Math.max(0, state.power - 1.0);
+    state.emmaGuard.blockCooldown = 1.5;
+    sound.playDoorLock(true, 0);
+    if (state.power <= 0) { director._enterPowerOutage(); return; }
+
+    const currE = state.positions.emma;
+    const yukiRoom = state.positions.yuki;
+    // 沿邻接连线将艾玛向远离月代雪的方向引开 1~2 步（绝不无视连线瞬移）
+    let step1 = (CAMERAS[currE]?.neighbors || []).filter((n) => n !== '6' && n !== yukiRoom);
+    const far1 = step1.filter((n) => !CAMERAS[yukiRoom]?.neighbors?.includes(n));
+    let dest = far1.length > 0 ? far1[0] : (step1.length > 0 ? step1[0] : currE);
+    // 再尝试沿邻接走第二步彻底拉开安全距离
+    const step2 = (CAMERAS[dest]?.neighbors || []).filter(
+      (n) => n !== '6' && n !== yukiRoom && !CAMERAS[yukiRoom]?.neighbors?.includes(n)
+    );
+    if (step2.length > 0) {
+      dest = step2.includes('1A') ? '1A' : step2[0];
+    }
+    director._moveActorTo('emma', dest);
+    state.emmaGuard.dangerTimer = 0;
+    director.emmaTimer = Math.max(director.emmaTimer, 7.5);
+    ui.showToast(`🚫 已降下隔离闸并沿通道引开艾玛至 CAM ${dest}，阻止她见到月代雪！`);
+    ui.render();
+  }
+
+  function triggerDoorSwap() {
+    if (state.status !== 'PLAYING' || state.outage.active) return;
+    if (state.sensoryDefense !== null || state.swapCooldown > 0 || state.melulu.hijackedTimer > 0) return;
+    state.power = Math.max(0, state.power - 2.0);
+    state.stats.swaps++;
+    state.leftLocked = false; state.rightLocked = false;
+    if (state.power <= 0) { director._enterPowerOutage(); return; }
+    state.swapCooldown = 1.0; state.swapFlipped = false;
+    sound.playDoorSwap();
+    ui.render();
+  }
+
+  function toggleRadar() {
+    if (state.status !== 'PLAYING' || state.outage.active || state.sensoryDefense !== null) return;
+    state.radarOpen = !state.radarOpen;
+    sound.playRadarToggle(state.radarOpen);
+    ui.render();
+  }
+
+  function activateSensoryDefense(type) {
+    if (state.status !== 'PLAYING' || state.outage.active) return;
+    if (type === 'MELULU_PURGE' && (state.ai.meruru <= 0 || state.melulu.hijackedTimer > 0)) return;
+    isWipingPointer = false; lastPointerPos = null;
+    if (state.radarOpen) { state.radarOpen = false; sound.playRadarToggle(false); }
+    if (state.defenseClearedBanner && state.defenseClearedBanner !== type) state.defenseClearedBanner = null;
+    state.sensoryDefense = type;
+    sound.setEarsCovered(type === 'EARS_COVERED');
+    ui.render();
+  }
+
+  function recalculateReleasedDefense() {
+    const eyes = keyQDown || ptrEyes;
+    const ears = keyEDown || ptrEars;
+    const mel = keyCDown || ptrMelulu;
+    if (!eyes && !ears && !mel) state.sensoryDefense = null;
+    else if (state.sensoryDefense === 'EYES_CLOSED' && !eyes) state.sensoryDefense = ears ? 'EARS_COVERED' : (mel ? 'MELULU_PURGE' : null);
+    else if (state.sensoryDefense === 'EARS_COVERED' && !ears) state.sensoryDefense = eyes ? 'EYES_CLOSED' : (mel ? 'MELULU_PURGE' : null);
+    else if (state.sensoryDefense === 'MELULU_PURGE' && !mel) state.sensoryDefense = eyes ? 'EYES_CLOSED' : (ears ? 'EARS_COVERED' : null);
+    if (state.defenseClearedBanner && state.sensoryDefense !== state.defenseClearedBanner) state.defenseClearedBanner = null;
+    sound.setEarsCovered(state.sensoryDefense === 'EARS_COVERED');
+    ui.render();
+  }
+
+  function releaseAllInputs() {
+    keyQDown = keyEDown = keyCDown = ptrEyes = ptrEars = ptrMelulu = isWipingPointer = false;
+    lastPointerPos = null;
+    state.defenseClearedBanner = null;
+    if (state.sensoryDefense !== null) {
+      state.sensoryDefense = null; sound.setEarsCovered(false); ui.render();
+    }
+  }
+
+  function togglePause() {
+    if (state.status === 'PLAYING') {
+      releaseAllInputs(); state.status = 'PAUSED'; sound.stopKokoDrone(); ui.render();
+    } else if (state.status === 'PAUSED') {
+      state.status = 'PLAYING'; lastFrameTs = performance.now();
+      if (state.avEvent?.charId === 'koko') sound.startKokoDrone(Math.max(0.2, AV_MAX_ESCORT - state.avEvent.elapsed));
+      ui.render();
+    }
+  }
+
+  // Title UI bindings
+  function syncPaceButton() {
+    const isFast = selectedNightSeconds === FAST_NIGHT_SECONDS;
+    document.getElementById('btn-pace-toggle').textContent = isFast
+      ? '🌿 时长: 简单 2分钟 (120s)'
+      : '⏱ 时长: 标准 3分钟 (180s)';
+    document.getElementById('briefing-duration-label').textContent = `${selectedNightSeconds}s = 6H`;
+  }
+
+  ui.syncNightTabs(selectedMode);
+  ui.renderTitleBriefing(selectedMode, getActiveAiConfig());
+  syncPaceButton();
+
+  document.getElementById('btn-pace-toggle').addEventListener('click', () => {
+    selectedNightSeconds = selectedNightSeconds === DEFAULT_NIGHT_SECONDS ? FAST_NIGHT_SECONDS : DEFAULT_NIGHT_SECONDS;
+    syncPaceButton();
+  });
+
+  document.getElementById('btn-unlock-all').addEventListener('click', () => {
+    const prog = ui.getSavedProgress();
+    prog.unlockAll = !prog.unlockAll;
+    ui.saveProgress(prog);
+    ui.syncNightTabs(selectedMode);
+  });
+
+  document.querySelectorAll('.night-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      if (tab.classList.contains('locked-night')) {
+        ui.showToast('请先通关前一晚，或点击上方【一键解锁全部夜晚】');
+        return;
+      }
+      selectedMode = tab.dataset.mode;
+      ui.syncNightTabs(selectedMode);
+      document.getElementById('custom-ai-panel').classList.toggle('hidden', selectedMode !== 'CUSTOM');
+      ui.renderTitleBriefing(selectedMode, getActiveAiConfig());
+    });
+  });
+
+  document.querySelectorAll('#custom-ai-panel input[type="range"]').forEach((slider) => {
+    slider.addEventListener('input', () => {
+      customAi[slider.dataset.ai] = Number(slider.value);
+      document.getElementById(`val-ai-${slider.dataset.ai}`).textContent = slider.value;
+      ui.renderTitleBriefing(selectedMode, getActiveAiConfig());
+    });
+  });
+
+  document.getElementById('btn-start-game').addEventListener('click', startSession);
+  document.getElementById('btn-open-manual').addEventListener('click', () => document.getElementById('manual-modal').classList.remove('hidden'));
+  document.getElementById('btn-close-manual').addEventListener('click', () => document.getElementById('manual-modal').classList.add('hidden'));
+
+  // Gameplay controls
+  document.getElementById('btn-lock-left').addEventListener('click', (e) => { e.currentTarget.blur(); toggleDoorLock('left'); });
+  document.getElementById('btn-lock-right').addEventListener('click', (e) => { e.currentTarget.blur(); toggleDoorLock('right'); });
+  document.getElementById('btn-spray-left').addEventListener('click', (e) => { e.currentTarget.blur(); triggerWaterSpray('left'); });
+  document.getElementById('btn-spray-right').addEventListener('click', (e) => { e.currentTarget.blur(); triggerWaterSpray('right'); });
+  document.getElementById('btn-swap-doors').addEventListener('click', (e) => { e.currentTarget.blur(); triggerDoorSwap(); });
+  document.getElementById('btn-balcony-flash').addEventListener('click', (e) => { e.currentTarget.blur(); triggerBalconyFlash(); });
+  document.getElementById('btn-sword-slash').addEventListener('click', (e) => { e.currentTarget.blur(); triggerSwordSlash(); });
+  document.getElementById('btn-block-emma').addEventListener('click', (e) => { e.currentTarget.blur(); triggerBlockEmma(); });
+  document.getElementById('btn-radar-toggle').addEventListener('click', (e) => { e.currentTarget.blur(); toggleRadar(); });
+
+  const btnEyes = document.getElementById('btn-close-eyes');
+  const btnEars = document.getElementById('btn-cover-ears');
+  const btnMelulu = document.getElementById('btn-melulu-purge');
+  btnEyes.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch {}
+    ptrEyes = true;
+    activateSensoryDefense('EYES_CLOSED');
+  });
+  btnEars.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch {}
+    ptrEars = true;
+    activateSensoryDefense('EARS_COVERED');
+  });
+  btnMelulu.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch {}
+    ptrMelulu = true;
+    activateSensoryDefense('MELULU_PURGE');
+  });
+  ['pointerup', 'pointercancel'].forEach((evt) => {
+    btnEyes.addEventListener(evt, (e) => {
+      try { e.currentTarget.releasePointerCapture?.(e.pointerId); } catch {}
+      if (ptrEyes) { ptrEyes = false; recalculateReleasedDefense(); }
+    });
+    btnEars.addEventListener(evt, (e) => {
+      try { e.currentTarget.releasePointerCapture?.(e.pointerId); } catch {}
+      if (ptrEars) { ptrEars = false; recalculateReleasedDefense(); }
+    });
+    btnMelulu.addEventListener(evt, (e) => {
+      try { e.currentTarget.releasePointerCapture?.(e.pointerId); } catch {}
+      if (ptrMelulu) { ptrMelulu = false; recalculateReleasedDefense(); }
+    });
+  });
+
+  document.getElementById('btn-pause').addEventListener('click', (e) => { e.currentTarget.blur(); togglePause(); });
+  document.getElementById('btn-resume-game').addEventListener('click', togglePause);
+  document.getElementById('btn-quit-to-title').addEventListener('click', () => {
+    releaseAllInputs(); sound.stopKokoDrone(); state.status = 'TITLE'; ui.syncNightTabs(selectedMode); ui.render();
+  });
+
+  const btnMute = document.getElementById('btn-mute');
+  const volSlider = document.getElementById('volume-slider');
+  btnMute.addEventListener('click', (e) => { e.currentTarget.blur(); sound.setMuted(!sound.muted); btnMute.textContent = sound.muted ? '🔇' : '🔊'; });
+  volSlider.addEventListener('input', () => { sound.setVolume(Number(volSlider.value) / 100); if (sound.muted && Number(volSlider.value) > 0) { sound.setMuted(false); btnMute.textContent = '🔊'; } });
+
+  document.getElementById('btn-retry-night').addEventListener('click', startSession);
+  document.getElementById('btn-back-title').addEventListener('click', () => {
+    sound.stopKokoDrone(); state.status = 'TITLE'; ui.syncNightTabs(selectedMode); ui.render();
+  });
+
+  // Radar clicks & graffiti wipe
+  document.getElementById('radar-board').addEventListener('pointerdown', (e) => {
+    const node = e.target.closest('.cam-node');
+    if (!node || !state.radarOpen || state.status !== 'PLAYING') return;
+    const camId = node.dataset.cam;
+    if (state.selectedCam !== camId) { state.selectedCam = camId; sound.playRadarToggle(true); }
+    if (state.graffiti[camId] > 0) {
+      isWipingPointer = true; lastPointerPos = { x: e.clientX, y: e.clientY };
+      ui.scrubGraffiti(camId, 20);
+    } else ui.render();
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!isWipingPointer || !state.radarOpen || state.status !== 'PLAYING') return;
+    const node = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.cam-node');
+    if (!node) { lastPointerPos = { x: e.clientX, y: e.clientY }; return; }
+    const camId = node.dataset.cam;
+    if (state.graffiti[camId] > 0 && lastPointerPos) {
+      const dist = Math.hypot(e.clientX - lastPointerPos.x, e.clientY - lastPointerPos.y);
+      if (dist > 1.5) ui.scrubGraffiti(camId, Math.min(dist, 36) * 0.23);
+    }
+    lastPointerPos = { x: e.clientX, y: e.clientY };
+  });
+
+  window.addEventListener('pointerup', () => { isWipingPointer = false; lastPointerPos = null; });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Escape' && !e.repeat) {
+      if (!document.getElementById('manual-modal').classList.contains('hidden')) {
+        document.getElementById('manual-modal').classList.add('hidden'); return;
+      }
+      if (state.status === 'PLAYING' || state.status === 'PAUSED') togglePause();
+      return;
+    }
+    if (state.status !== 'PLAYING' || state.outage.active) return;
+    if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) toggleRadar(); return; }
+    if (e.repeat) return;
+
+    switch (e.code) {
+      case 'KeyA': toggleDoorLock('left'); break;
+      case 'KeyD': toggleDoorLock('right'); break;
+      case 'KeyZ': triggerWaterSpray('left'); break;
+      case 'KeyX': triggerWaterSpray('right'); break;
+      case 'KeyW': case 'KeyS': triggerDoorSwap(); break;
+      case 'KeyF': triggerBalconyFlash(); break;
+      case 'KeyR': triggerSwordSlash(); break;
+      case 'KeyQ': keyQDown = true; activateSensoryDefense('EYES_CLOSED'); break;
+      case 'KeyE': keyEDown = true; activateSensoryDefense('EARS_COVERED'); break;
+      case 'KeyC': keyCDown = true; activateSensoryDefense('MELULU_PURGE'); break;
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'KeyQ') { keyQDown = false; recalculateReleasedDefense(); }
+    else if (e.code === 'KeyE') { keyEDown = false; recalculateReleasedDefense(); }
+    else if (e.code === 'KeyC') { keyCDown = false; recalculateReleasedDefense(); }
+  });
+
+  window.addEventListener('blur', releaseAllInputs);
+
+  function mainLoop(now) {
+    const dt = Math.min(0.1, Math.max(0, (now - lastFrameTs) / 1000));
+    lastFrameTs = now;
+    if (state.status === 'PLAYING') director.tick(dt);
+    requestAnimationFrame(mainLoop);
+  }
+  requestAnimationFrame(mainLoop);
+
+  window.__NIGHTWATCH__ = { state, sound, director, ui, ASSET_CONFIG, NIGHT_PRESETS };
+})();
+</script>
+</body>
+</html>
